@@ -42,7 +42,7 @@ export function Verdict({ tone, kicker, title, sub }: { tone: string; kicker: st
   )
 }
 
-/** Le moment clé : scan, lecture des champs, verdict. */
+/** Le moment clé : scan, lecture des champs, verdict. */
 export function ScanScreen({ active = true }: { active?: boolean }) {
   const { step, cycle } = useSequence(SCAN_TIMING, active)
   const shown = step - 1 // nombre de champs visibles - 1
@@ -60,7 +60,7 @@ export function ScanScreen({ active = true }: { active?: boolean }) {
         {step >= 6 ? (
           <>
             <Verdict tone="warn" kicker="Verdict" title="Protégée, mais révocable." sub="Voici ce qu'il manque pour aller vers le titre foncier :" />
-            <div className="check" style={{ marginTop: 8 }}>
+            <div className="check scan-check" style={{ marginTop: 8 }}>
               {['Vérification en mairie', 'Délibération à votre nom', 'Bornage par un géomètre agréé'].map((t, i) => (
                 <div className="check-item" key={t} style={{ animationDelay: 0.6 + i * 0.2 + 's', padding: '6px 10px' }}>
                   <span className="ic miss" />{t}
@@ -103,11 +103,11 @@ export function WhatsAppScreen() {
           <time style={{ padding: '0 6px 2px' }}>21:13</time>
         </div>
         <div className="bubble them" style={{ animationDelay: '1.1s' }}>
-          Merci Moussa, bien reçu : 1 délibération, 2 reçus, 1 croquis. Je relis tout et je vous réponds demain avant 21 h.
+          Merci Moussa, bien reçu : 1 délibération, 2 reçus, 1 croquis. Je relis tout et je vous envoie l’analyse sous 48 h.
           <time>21:20</time>
         </div>
         <div className="bubble them" style={{ animationDelay: '1.6s' }}>
-          Une question : l'argent, vous l'avez envoyé à qui exactement ?
+          Une question : l'argent, vous l'avez envoyé à qui exactement ?
           <time>21:20</time>
         </div>
         <div className="bubble me" style={{ animationDelay: '2.1s' }}>
@@ -139,7 +139,7 @@ export function StatusScreen() {
         ))}
       </div>
       <div style={{ animation: 'drop .7s var(--ease) 1.3s both' }}>
-        <Verdict tone="warn" kicker="Ce que vous détenez" title="Un droit d’usage, pas une propriété." sub="Et ce droit est au nom de votre oncle. Sur le papier, le terrain n’est pas à vous." />
+        <Verdict tone="warn" kicker="Ce que vous détenez" title="Un droit d’usage, pas une propriété." sub="Et ce droit est au nom de votre oncle. Sur ce papier, le droit n’est pas à votre nom." />
       </div>
     </div>
   )
@@ -150,8 +150,8 @@ export function MissingScreen() {
   const items: [boolean, string, string][] = [
     [true, 'Délibération', 'Copie lisible, numéro identifiable'],
     [true, 'Preuves de paiement', '2 reçus, 3 500 000 F'],
-    [false, 'Vérifier la délibération en mairie', 'Au registre, approuvée, unique ?'],
-    [false, 'Vérifier la zone', 'Hors du pôle urbain, terrain de l’État ?'],
+    [false, 'Vérifier la délibération en mairie', 'Au registre, approuvée, unique ?'],
+    [false, 'Vérifier la zone', 'Hors du pôle urbain, terrain de l’État ?'],
     [false, 'Mettre le droit à votre nom', 'Désistement de l’oncle et nouvelle délibération'],
     [false, 'Bornage par un géomètre agréé', 'Remplace le croquis, fixe les limites'],
     [false, 'Demande de bail puis de titre', 'Le chemin vers la propriété pleine'],
@@ -182,7 +182,7 @@ export function PlanScreen() {
   ]
   return (
     <div className="screen screen-fade">
-      <div className="screen-title">Votre objectif : <span style={{ color: 'var(--clay)' }}>construire</span></div>
+      <div className="screen-title">Votre objectif : <span style={{ color: 'var(--clay)' }}>construire</span></div>
       <div style={{ display: 'grid', gap: 0, marginTop: 4 }}>
         {steps.map(([w, t, tone], i) => (
           <div key={w} className={'tone-' + tone} style={{ display: 'grid', gridTemplateColumns: '14px 1fr', gap: 10, animation: `fieldIn .5s var(--ease) ${i * 0.2}s both` }}>
@@ -211,8 +211,8 @@ export function CareScreen() {
         <div style={{ fontSize: 10, color: 'var(--ink-3)', textTransform: 'uppercase', letterSpacing: '.1em' }}>Dossier Moussa · fictif</div>
         <div style={{ fontFamily: 'var(--serif)', fontSize: 19, margin: '4px 0 8px', lineHeight: 1.15 }}>On vous accompagne jusqu’au titre foncier.</div>
         <div style={{ display: 'grid', gap: 5, fontSize: 11.5, color: 'var(--ink-2)' }}>
-          <span>· Notaire partenaire : Me ———</span>
-          <span>· Géomètre agréé : Cabinet ———</span>
+          <span>· Notaire partenaire : Me ———</span>
+          <span>· Géomètre agréé : Cabinet ———</span>
           <span>· Un point d’étape par semaine</span>
         </div>
       </div>

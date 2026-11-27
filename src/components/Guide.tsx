@@ -17,7 +17,7 @@ const CIRCUIT: [string, string, string][] = [
 const STATS: { n: string; l: string; s: string; href: string }[] = [
   { n: '≈ 5 %', l: 'des terres du Sénégal sont couvertes par un titre foncier. Le reste relève surtout du domaine national.', s: 'Africa Check, fiche « À qui appartient la terre au Sénégal ». D’autres sources donnent 10 à 15 %.', href: 'https://africacheck.org/fr/fact-checks/fiches-dinformation/fiche-dinfo-qui-appartient-la-terre-au-senegal' },
   { n: '≈ 60 %', l: 'des contentieux en justice seraient liés à la terre, selon le président de la Commission nationale de réforme foncière.', s: 'Déclaration de 2017, via Land Portal.', href: 'https://data.landportal.info/node/43286' },
-  { n: '2 211 Mds', l: 'de francs CFA envoyés par la diaspora en 2024, environ 12 % du PIB. Une part importante finance terrains et maisons.', s: 'BCEAO, repris par Le Soleil et la Banque de France.', href: 'https://www.banque-france.fr/system/files/2025-11/CMAF_UEMOA_Senegal2024.pdf' },
+  { n: '2 211 Mds', l: 'de francs CFA envoyés par la diaspora en 2024, environ 12 % du PIB. Une partie sert à acheter des terrains et à bâtir.', s: 'BCEAO, repris par Le Soleil et la Banque de France.', href: 'https://www.banque-france.fr/system/files/2025-11/CMAF_UEMOA_Senegal2024.pdf' },
   { n: '560 000', l: 'délibérations délivrées par le programme PROCASEF, et plus de 830 000 parcelles cartographiées. Autant de papiers à comprendre.', s: 'Chiffres de juin 2026, presse (AllAfrica).', href: 'https://fr.allafrica.com/stories/202606090568.html' },
   { n: '57,8 %', l: 'des ménages interrogés citent l’acte de vente comme le document qui sécurise leur terrain. Il ne fait pourtant pas d’eux des propriétaires.', s: 'Étude IPAR, 2024 (annexes).', href: 'https://ipar.sn/wp-content/uploads/2024/09/ipar-_uemoa_-_annexes_-_volume_ii.pdf' },
   { n: '1 644 ha', l: 'immatriculés au nom de l’État à Diamniadio pour le pôle urbain. Sur ces terres, une délibération municipale n’a pas de base.', s: 'Décret 2014-968, via SenePlus.', href: 'https://www.seneplus.com/node/210383' },
@@ -102,7 +102,7 @@ export function Guide({ onAsk }: { onAsk: (formDocId: string) => void }) {
             </div>
             <div className="next"><b>Prochaine étape · </b>{doc.next}</div>
             <div style={{ marginTop: 22, display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-              <button className="btn" onClick={() => onAsk(formId)}>J’ai ce papier : analyser mon dossier <span className="arrow">→</span></button>
+              <button className="btn" onClick={() => onAsk(formId)}>J’ai ce papier : analyser mon dossier <span className="arrow">→</span></button>
               <span className="tiny">Information générale, pas un avis juridique.</span>
             </div>
           </article>
@@ -111,7 +111,7 @@ export function Guide({ onAsk }: { onAsk: (formDocId: string) => void }) {
         <div className="circuit">
           <h3 className="reveal" style={{ fontSize: 'clamp(28px, 3vw, 40px)' }}>Le chemin habituel, de la délibération au titre foncier</h3>
           <p className="muted reveal" style={{ marginTop: 12, maxWidth: '64ch' }}>
-            En droit, une terre du domaine national ne devient une propriété privée qu’en passant par l’État. Le circuit compte sept étapes. Les délais varient selon la commune : de quelques mois à plusieurs années.
+            En droit, une terre du domaine national ne devient une propriété privée qu’en passant par l’État. Le circuit compte sept étapes. Les délais varient selon la commune : de quelques mois à plusieurs années.
           </p>
           <div className="circuit-track reveal">
             {CIRCUIT.map(([t, p, who], i) => (
@@ -124,7 +124,7 @@ export function Guide({ onAsk }: { onAsk: (formDocId: string) => void }) {
             ))}
           </div>
           <div className="callout reveal">
-            <b>À savoir en 2026.</b> En avril 2024, l’État a suspendu de nombreuses procédures foncières à Dakar, Thiès, Mbour et Saint-Louis pour auditer les attributions. Les levées se font par étapes (janvier 2025, juillet 2026), et certains lotissements ont été annulés. Un dossier « en règle » en apparence peut donc être bloqué : c’est une raison de plus de vérifier avant d’investir.
+            <b>À savoir en 2026.</b> En avril 2024, l’État a suspendu de nombreuses procédures foncières à Dakar, Thiès, Mbour et Saint-Louis pour auditer les attributions. Les levées se font par étapes (janvier 2025, juillet 2026), et certains lotissements ont été annulés. Un dossier « en règle » en apparence peut donc être bloqué : c’est une raison de plus de vérifier avant d’investir.
           </div>
         </div>
 

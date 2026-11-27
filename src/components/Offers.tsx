@@ -6,9 +6,9 @@ const OFFERS = [
     note: 'Contre un email ou un numéro WhatsApp',
     items: [
       'Ce que vous détenez vraiment, pièce par pièce',
-      'Le statut de chaque document : solide, révocable, fragile ou sans valeur',
+      'Le statut de chaque document, sur une échelle de cinq niveaux, de « propriété » à « pas un titre »',
       'Ce qui manque à votre dossier',
-      'Réponse écrite sous 24 h',
+      'Premier message sous 24 h, analyse écrite sous 48 h après réception',
     ],
     cta: 'Commencer ici',
     main: true,
@@ -19,8 +19,8 @@ const OFFERS = [
     price: 'Gratuit pendant le lancement',
     note: 'Puis un petit forfait, annoncé à l’avance',
     items: [
-      'Les étapes selon votre objectif : sécuriser, construire, vendre ou transmettre',
-      'Qui contacter : mairie, Domaines, cadastre, notaire, géomètre',
+      'Les étapes selon votre objectif : sécuriser, construire, vendre ou transmettre',
+      'Qui contacter : mairie, Domaines, cadastre, notaire, géomètre',
       'Délais et coûts habituels',
       'Un échange de 20 minutes pour vos questions',
     ],

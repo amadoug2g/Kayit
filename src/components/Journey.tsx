@@ -10,8 +10,8 @@ const STEPS: Step[] = [
     title: 'Moussa envoie ce qu’il a, comme il l’a.',
     body: (
       <>
-        <p>Des photos prises au téléphone, un PDF, un scan de travers : tout convient. L’envoi se fait en privé, par WhatsApp ou par email, pas sur un site.</p>
-        <p>Awa, analyste chez Kayit, accuse réception et pose la seule question qui compte au départ : à qui l’argent a-t-il été remis ?</p>
+        <p>Des photos prises au téléphone, un PDF, un scan de travers : tout convient. L’envoi se fait en privé, par WhatsApp ou par email, pas sur un site.</p>
+        <p>Awa, analyste chez Kayit, accuse réception et pose une première question : à qui l’argent a-t-il été remis ?</p>
       </>
     ),
     meta: ['5 minutes de votre côté', 'Envoi privé'],
@@ -23,7 +23,7 @@ const STEPS: Step[] = [
     body: (
       <>
         <p>Type de document, numéro, bénéficiaire, surface, date, autorité qui l’a délivré. Un outil aide à la lecture ; une personne vérifie chaque champ.</p>
-        <p>Sur la délibération de Moussa, un détail change tout : le bénéficiaire n’est pas Moussa. C’est son oncle.</p>
+        <p>Sur la délibération de Moussa, le bénéficiaire inscrit n’est pas Moussa. C’est son oncle.</p>
       </>
     ),
     meta: ['Lecture assistée', 'Relecture humaine'],
@@ -35,10 +35,10 @@ const STEPS: Step[] = [
     body: (
       <>
         <p>Une délibération donne un droit d’usage sur un terrain du domaine national. Elle est légale, mais la commune peut la retirer, par exemple si le terrain n’est pas mis en valeur.</p>
-        <p>Les reçus prouvent un paiement, pas une propriété. Le croquis n’a aucune valeur juridique. Le guide plus bas détaille chaque type de papier.</p>
+        <p>Les reçus prouvent un paiement, pas une propriété. Le croquis ne prouve aucun droit sur le terrain. Le guide plus bas détaille chaque type de papier.</p>
       </>
     ),
-    meta: ['Solide', 'Révocable', 'Fragile', 'Sans valeur'],
+    meta: ['Propriété', 'Droit solide', 'Révocable', 'Preuve d’un achat', 'Pas un titre'],
     screen: () => <StatusScreen />,
   },
   {
@@ -46,10 +46,10 @@ const STEPS: Step[] = [
     title: 'Ce qu’il manque, dans l’ordre.',
     body: (
       <>
-        <p>Pas une liste générale : la liste de Moussa. Vérifier que la délibération existe bien au registre de la mairie et qu’elle a été approuvée. Vérifier que la parcelle n’est pas dans le périmètre du pôle urbain de Diamniadio, immatriculé au nom de l’État : là, une délibération ne vaut rien. La faire passer à son nom. Faire borner le terrain par un géomètre agréé. Puis engager la demande de bail et de titre foncier.</p>
+        <p>Pour Moussa, cinq actions. Vérifier que la délibération existe bien au registre de la mairie et qu’elle a été approuvée. Vérifier que la parcelle n’est pas dans le périmètre du pôle urbain de Diamniadio, immatriculé au nom de l’État : là, une délibération risque de n’avoir aucune base. La faire passer à son nom. Faire borner le terrain par un géomètre agréé. Puis engager la demande de bail et de titre foncier.</p>
       </>
     ),
-    meta: ['Envoyé sous 24 h', 'Par email ou WhatsApp'],
+    meta: ['Sous 48 h après réception', 'Par email ou WhatsApp'],
     screen: () => <MissingScreen />,
   },
   {
@@ -64,7 +64,7 @@ const STEPS: Step[] = [
     screen: () => <PlanScreen />,
   },
   {
-    n: 'Z',
+    n: 'F',
     title: 'S’il le souhaite, on s’en occupe avec lui.',
     body: (
       <>

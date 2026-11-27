@@ -1,6 +1,6 @@
 /*
  * Guide des papiers fonciers au Sénégal.
- * Synthèse pédagogique (droit écrit : lois 64-46, 76-66, 2011-07, décrets 72-1288 et 2020-1773, Code de l'urbanisme 2023).
+ * Synthèse pédagogique (droit écrit : lois 64-46, 76-66, 2011-07, décrets 72-1288 et 2020-1773, Code de l'urbanisme 2023).
  * À faire relire par un notaire partenaire avant toute mise en production réelle.
  */
 
@@ -34,7 +34,7 @@ export const DOCS: Doc[] = [
     id: 'tf', group: 'Titres', name: 'Titre foncier', aka: 'TF · inscrit au Livre foncier', grade: 'A',
     issuer: 'Conservateur de la propriété foncière (DGID)',
     proves: 'Que vous êtes propriétaire, au sens plein.',
-    summary: 'C’est la seule preuve de propriété privée au Sénégal. Une fois établi, le titre foncier est en principe définitif : une personne lésée ne peut plus reprendre le terrain, seulement demander des dommages et intérêts.',
+    summary: 'C’est la seule preuve de propriété privée au Sénégal. Une fois établi, le titre foncier est en principe définitif : une personne lésée ne peut plus reprendre le terrain, seulement demander des dommages et intérêts.',
     rights: {
       vendre: { v: 'y', t: 'Devant notaire' },
       hypothequer: { v: 'y', t: 'Pour un prêt bancaire' },
@@ -42,7 +42,7 @@ export const DOCS: Doc[] = [
       construire: { v: 'y', t: 'Avec autorisation de construire' },
     },
     risks: ['Faux titre ou titre « morcelé » dont la parcelle n’existe pas', 'Le vendeur n’est pas le propriétaire inscrit', 'Hypothèque non signalée'],
-    next: 'Demandez un état des droits réels récent à la Conservation foncière : il dit qui est inscrit et ce qui pèse sur le terrain.',
+    next: 'Demandez un état des droits réels récent à la Conservation foncière : il dit qui est inscrit et ce qui pèse sur le terrain.',
   },
   {
     id: 'bail-emph', group: 'Titres', name: 'Bail emphytéotique', aka: 'Bail de l’État, 18 à 99 ans', grade: 'B',
@@ -76,15 +76,15 @@ export const DOCS: Doc[] = [
     id: 'deliberation', group: 'Titres', name: 'Délibération municipale', aka: 'Affectation d’une terre du domaine national', grade: 'C',
     issuer: 'Conseil municipal, approuvé par le sous-préfet ou le préfet',
     proves: 'Un droit d’usage personnel sur une parcelle du domaine national.',
-    summary: 'C’est le papier le plus répandu, et le plus mal compris. Il est légal, mais ce n’est pas une propriété : la terre reste au domaine national, le droit est personnel et la commune peut le retirer, notamment si le terrain n’est pas mis en valeur.',
+    summary: 'C’est le papier le plus répandu, et le plus mal compris. Il est légal, mais ce n’est pas une propriété : la terre reste au domaine national, le droit est personnel et la commune peut le retirer, notamment si le terrain n’est pas mis en valeur.',
     rights: {
-      vendre: { v: 'n', t: 'Pas en droit : le droit est personnel' },
+      vendre: { v: 'n', t: 'Pas en droit : le droit est personnel' },
       hypothequer: { v: 'n', t: 'Non' },
       transmettre: { v: 'c', t: 'Réaffectation aux héritiers' },
       construire: { v: 'c', t: 'Souvent insuffisant pour un permis' },
     },
     risks: ['Retrait pour défaut de mise en valeur', 'Double attribution de la même parcelle', 'Délibération jamais approuvée par le sous-préfet', 'Terrain déjà immatriculé au nom de l’État (pôle urbain de Diamniadio, par exemple) : la délibération n’a alors pas de base'],
-    next: 'Vérifiez qu’elle figure au registre de la mairie et qu’elle a été approuvée. Puis bornage, et demande de bail : c’est le chemin vers le titre.',
+    next: 'Vérifiez qu’elle figure au registre de la mairie et qu’elle a été approuvée. Puis bornage, et demande de bail : c’est le chemin vers le titre.',
   },
   {
     id: 'permis-habiter', group: 'Titres', name: 'Permis d’habiter', aka: 'Ancien titre urbain (Dakar, Pikine, Guédiawaye)', grade: 'C',
@@ -115,24 +115,24 @@ export const DOCS: Doc[] = [
     next: 'Ne construisez pas en dur avant d’avoir obtenu un bail.',
   },
   {
-    id: 'acte-notarie', group: 'Preuves d’un achat', name: 'Acte de vente notarié', aka: 'Acte authentique', grade: 'A',
+    id: 'acte-notarie', group: 'Preuves d’un achat', name: 'Acte de vente notarié', aka: 'Acte authentique · vaut ce que vaut le droit vendu', grade: 'B',
     issuer: 'Un notaire',
     proves: 'Le transfert d’un droit d’une personne à une autre.',
-    summary: 'Sur un titre foncier, c’est la seule façon de vendre, et il permet d’inscrire le nouveau propriétaire au Livre foncier. Mais il ne vaut que ce que vaut le droit vendu : un acte notarié sur une délibération ne la transforme pas en propriété.',
+    summary: 'Sur un titre foncier, c’est la seule façon de vendre, et il permet d’inscrire le nouveau propriétaire au Livre foncier. Mais il ne vaut que ce que vaut le droit vendu : un acte notarié sur une délibération ne la transforme pas en propriété.',
     rights: {
       vendre: { v: 'y', t: 'Si le droit vendu le permet' },
       hypothequer: { v: 'c', t: 'Si porte sur un TF ou un bail' },
       transmettre: { v: 'y', t: 'Oui' },
       construire: { v: 'c', t: 'Selon le droit vendu' },
     },
-    risks: ['Inscription au Livre foncier jamais faite : vis-à-vis des autres, vous n’êtes pas propriétaire', 'Acte portant sur un droit fragile'],
+    risks: ['Inscription au Livre foncier jamais faite : vis-à-vis des autres, vous n’êtes pas propriétaire', 'Acte portant sur un droit fragile'],
     next: 'Vérifiez que l’inscription à la Conservation foncière a bien été faite à votre nom.',
   },
   {
     id: 'acte-ssp', group: 'Preuves d’un achat', name: 'Acte de vente sous seing privé', aka: 'Contrat signé entre les parties, parfois légalisé en mairie', grade: 'D',
     issuer: 'Le vendeur et l’acheteur',
     proves: 'Qu’une vente a été conclue entre deux personnes.',
-    summary: 'C’est le document que les ménages citent le plus souvent pour « sécuriser » leur terrain. Pourtant, il ne fait pas de vous le propriétaire : la légalisation en mairie certifie seulement les signatures.',
+    summary: 'C’est le document que les ménages citent le plus souvent pour « sécuriser » leur terrain. Pourtant, il ne fait pas de vous le propriétaire : la légalisation en mairie certifie seulement les signatures.',
     rights: {
       vendre: { v: 'n', t: 'Rien à inscrire' },
       hypothequer: { v: 'n', t: 'Non' },
@@ -146,7 +146,7 @@ export const DOCS: Doc[] = [
     id: 'recu', group: 'Preuves d’un achat', name: 'Reçus et attestation de paiement', grade: 'D',
     issuer: 'Le vendeur ou l’intermédiaire',
     proves: 'Qu’une somme a été versée.',
-    summary: 'Gardez-les précieusement : en cas de problème, ce sont vos preuves. Mais ils ne donnent aucun droit sur le terrain.',
+    summary: 'Gardez-les précieusement : en cas de problème, ce sont vos preuves. Mais ils ne donnent aucun droit sur le terrain.',
     rights: {
       vendre: { v: 'n', t: 'Non' },
       hypothequer: { v: 'n', t: 'Non' },
@@ -154,13 +154,13 @@ export const DOCS: Doc[] = [
       construire: { v: 'n', t: 'Non' },
     },
     risks: ['Reçu sans nom, sans date ou sans désignation du terrain'],
-    next: 'Rassemblez-les avec les preuves de virement : ils serviront si un litige survient.',
+    next: 'Rassemblez-les avec les preuves de virement : ils serviront si un litige survient.',
   },
   {
     id: 'papier-quartier', group: 'Preuves d’un achat', name: 'Papier de quartier', aka: 'Attestation du chef de village ou du délégué de quartier', grade: 'E',
     issuer: 'Chef de village ou délégué de quartier',
     proves: 'Au mieux, que des voisins reconnaissent une occupation.',
-    summary: 'Depuis 1964, un chef de village n’a pas le pouvoir d’attribuer une terre : c’est la commune qui affecte. Ce papier peut aider à reconstituer l’historique, rien de plus.',
+    summary: 'Depuis 1964, un chef de village n’a pas le pouvoir d’attribuer une terre : c’est la commune qui affecte. Ce papier peut aider à reconstituer l’historique, rien de plus.',
     rights: {
       vendre: { v: 'n', t: 'Non' },
       hypothequer: { v: 'n', t: 'Non' },
@@ -196,12 +196,12 @@ export const DOCS: Doc[] = [
       construire: { v: 'n', t: 'Pas seul' },
     },
     risks: ['Confondre numéro cadastral et titre'],
-    next: 'Notez-le sur tous vos documents : il relie votre papier à une parcelle précise.',
+    next: 'Notez-le sur tous vos documents : il relie votre papier à une parcelle précise.',
   },
   {
     id: 'etat-droits', group: 'Pièces utiles', name: 'État des droits réels', grade: 'E',
     issuer: 'Conservation foncière, sur demande',
-    proves: 'À une date donnée : qui est propriétaire inscrit et ce qui pèse sur le titre.',
+    proves: 'À une date donnée : qui est propriétaire inscrit et ce qui pèse sur le titre.',
     summary: 'L’outil de vérification numéro un, avant tout achat sur un titre foncier. Il coûte peu et se demande en quelques jours.',
     rights: {
       vendre: { v: 'n', t: 'Vérification' },
@@ -209,7 +209,7 @@ export const DOCS: Doc[] = [
       transmettre: { v: 'n', t: 'Vérification' },
       construire: { v: 'n', t: 'Vérification' },
     },
-    risks: ['Document ancien : demandez-en un de moins d’un mois'],
+    risks: ['Document ancien : demandez-en un de moins d’un mois'],
     next: 'Exigez-le avant de verser le moindre franc pour un terrain titré.',
   },
   {
@@ -238,7 +238,7 @@ export const DOCS: Doc[] = [
       construire: { v: 'y', t: 'C’est son objet' },
     },
     risks: ['Penser qu’un permis vaut propriété'],
-    next: 'Conservez-la avec le certificat de conformité : utile pour vendre ou louer le bâti.',
+    next: 'Conservez-la avec le certificat de conformité : utile pour vendre ou louer le bâti.',
   },
 ]
 
@@ -248,7 +248,10 @@ export const FORM_DOCS: { id: string; label: string; docId?: string }[] = [
   { id: 'deliberation', label: 'Délibération', docId: 'deliberation' },
   { id: 'bail', label: 'Bail', docId: 'bail-emph' },
   { id: 'acte', label: 'Acte de vente', docId: 'acte-ssp' },
+  { id: 'permis-habiter', label: 'Permis d’habiter', docId: 'permis-habiter' },
   { id: 'quartier', label: 'Papier de quartier', docId: 'papier-quartier' },
+  { id: 'recus', label: 'Reçus seulement', docId: 'recu' },
+  { id: 'plusieurs', label: 'Plusieurs papiers' },
   { id: 'inconnu', label: 'Je ne sais pas' },
 ]
 

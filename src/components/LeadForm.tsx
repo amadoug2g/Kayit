@@ -11,7 +11,7 @@ const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT as string | undefined
 
 const GOAL_HINT: Record<string, string> = {
   Sécuriser: 'Les vérifications à faire en premier, et comment éviter une double attribution.',
-  Construire: 'Ce qu’il faut avant de poser la première pierre : titre ou bail, bornage, autorisation de construire.',
+  Construire: 'Ce qu’il faut avant de poser la première pierre : titre ou bail, bornage, autorisation de construire.',
   Vendre: 'Ce que vous avez le droit de vendre aujourd’hui, et ce qu’il faut régulariser pour vendre au bon prix.',
   Transmettre: 'Comment transmettre à vos enfants ou à vos héritiers sans les laisser avec un dossier bloqué.',
 }
@@ -69,7 +69,7 @@ export function LeadForm({ prefill }: { prefill: string | null }) {
           <ol className="reveal">
             <li><span><b>Vous répondez à trois questions.</b>Contact, type de papier, objectif.</span></li>
             <li><span><b>Nous vous écrivons sous 24 h.</b>Par WhatsApp ou par email, pour recevoir vos papiers en privé.</span></li>
-            <li><span><b>Vous recevez votre analyse.</b>Ce que vous détenez, ce qui manque, et la suite selon votre objectif.</span></li>
+            <li><span><b>Vous recevez votre analyse sous 48 h.</b>Ce que vous détenez, ce qui manque, et la suite selon votre objectif.</span></li>
           </ol>
           <p className="tiny reveal" style={{ marginTop: 28 }}>Nous prenons 30 dossiers pour ce premier mois, afin de répondre à chacun en 24 h.</p>
         </div>
@@ -90,22 +90,22 @@ export function LeadForm({ prefill }: { prefill: string | null }) {
                     <p style={{ marginTop: 10, fontSize: 14.5 }} className="muted">{guideDoc.summary}</p>
                   </div>
                 ) : (
-                  <p className="muted" style={{ fontSize: 14.5 }}>Nous identifierons d’abord le type de chaque document : c’est souvent là que tout se joue.</p>
+                  <p className="muted" style={{ fontSize: 14.5 }}>Nous identifierons d’abord le type de chaque document, puis le statut de chacun.</p>
                 )}
                 <ul>
                   <li>Le statut exact de chaque pièce de votre dossier</li>
                   <li>Ce qui manque, dans l’ordre où le faire</li>
-                  <li>Objectif « {goal.toLowerCase()} » : {GOAL_HINT[goal]}</li>
+                  <li>Objectif « {goal.toLowerCase()} » : {GOAL_HINT[goal]}</li>
                 </ul>
               </div>
               {!ENDPOINT && (
-                <p className="tiny" style={{ marginTop: 16 }}>Version de démonstration : aucune donnée n’a été envoyée ni enregistrée.</p>
+                <p className="tiny" style={{ marginTop: 16 }}>Version de démonstration : aucune donnée n’a été envoyée ni enregistrée.</p>
               )}
             </div>
           ) : (
             <form onSubmit={submit} noValidate>
               <fieldset>
-                <legend>Comment vous joindre ?</legend>
+                <legend>Comment vous joindre ?</legend>
                 <div className="toggle" role="radiogroup">
                   {(['whatsapp', 'email'] as const).map((v) => (
                     <button type="button" key={v} role="radio" aria-checked={via === v} className={via === v ? 'on' : ''} onClick={() => { setVia(v); setContact('') }}>
@@ -126,7 +126,7 @@ export function LeadForm({ prefill }: { prefill: string | null }) {
               </fieldset>
 
               <fieldset>
-                <legend>Quel papier avez-vous ?</legend>
+                <legend>Quel papier avez-vous ?</legend>
                 <div className="opts">
                   {FORM_DOCS.map((d) => (
                     <label className="opt" key={d.id}>
@@ -138,7 +138,7 @@ export function LeadForm({ prefill }: { prefill: string | null }) {
               </fieldset>
 
               <fieldset>
-                <legend>Quel est votre objectif ?</legend>
+                <legend>Quel est votre objectif ?</legend>
                 <div className="opts">
                   {GOALS.map((g) => (
                     <label className="opt" key={g}>
