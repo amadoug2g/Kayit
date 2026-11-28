@@ -1,13 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { DOCS, FORM_DOCS, GOALS, GRADES } from '../data/documents'
 
-/*
- * Envoi du formulaire.
- * Renseigner VITE_FORM_ENDPOINT (URL publique d'un formulaire Formspree, ou d'un webhook Tally/Make)
- * dans les variables du dépôt pour passer en mode réel. Sans cette variable, la page reste en démonstration :
- * rien n'est envoyé, et le visiteur voit un aperçu de ce qu'il recevra.
- */
-const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT as string | undefined
+import { FORM_ENDPOINT as ENDPOINT } from '../config'
 
 const GOAL_HINT: Record<string, string> = {
   Sécuriser: 'Les vérifications à faire en premier, et comment éviter une double attribution.',
@@ -24,6 +18,7 @@ export function LeadForm({ prefill }: { prefill: string | null }) {
   const [consent, setConsent] = useState(false)
   const [err, setErr] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle')
+  const [trap, setTrap] = useState('')
 
   useEffect(() => { if (prefill) setDoc(prefill) }, [prefill])
 
@@ -35,18 +30,27 @@ export function LeadForm({ prefill }: { prefill: string | null }) {
     if (via === 'whatsapp' && contact.replace(/\D/g, '').length < 8) return setErr('Indiquez le numéro avec l’indicatif, par exemple +33 6 12 34 56 78.')
     if (!valid) return setErr('Il manque une réponse.')
     setErr('')
+    if (trap) { setState('done'); return } // robot : on ne transmet rien
     setState('sending')
     if (ENDPOINT) {
       try {
         const r = await fetch(ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ canal: via, contact, document: doc, objectif: goal, consentement: true, date: new Date().toISOString() }),
+          body: JSON.stringify({
+            _subject: `Kayit : nouveau dossier (${FORM_DOCS.find((f) => f.id === doc)?.label ?? doc}, ${goal})`,
+            ...(via === 'email' ? { email: contact } : { whatsapp: contact }),
+            canal: via === 'email' ? 'Email' : 'WhatsApp',
+            document: FORM_DOCS.find((f) => f.id === doc)?.label ?? doc,
+            objectif: goal,
+            consentement: 'Oui, case cochée le ' + new Date().toLocaleString('fr-FR'),
+            page: location.href,
+          }),
         })
         if (!r.ok) throw new Error()
       } catch {
         setState('idle')
-        return setErr('L’envoi n’a pas abouti. Réessayez dans un instant.')
+        return setErr('L’envoi n’a pas abouti. Vérifiez votre connexion et réessayez.')
       }
     } else {
       await new Promise((r) => setTimeout(r, 700))
@@ -104,6 +108,7 @@ export function LeadForm({ prefill }: { prefill: string | null }) {
             </div>
           ) : (
             <form onSubmit={submit} noValidate>
+              <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e) => setTrap(e.target.value)} style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
               <fieldset>
                 <legend>Comment vous joindre ?</legend>
                 <div className="toggle" role="radiogroup">

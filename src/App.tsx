@@ -8,6 +8,7 @@ import { Offers } from './components/Offers'
 import { Pledges, Founder, Faq } from './components/Trust'
 import { LeadForm } from './components/LeadForm'
 import { Privacy } from './components/Privacy'
+import { IS_LIVE } from './config'
 
 export default function App() {
   useRevealAll()
@@ -39,9 +40,11 @@ export default function App() {
 
   return (
     <>
-      <div className="demo-banner">
-        <b>Version de démonstration.</b> Le dossier présenté est fictif et le formulaire n’envoie aucune donnée.
-      </div>
+      {!IS_LIVE && (
+        <div className="demo-banner">
+          <b>Version de démonstration.</b> Le dossier présenté est fictif et le formulaire n’envoie aucune donnée.
+        </div>
+      )}
 
       <header className={'nav' + (scrolled ? ' scrolled' : '')}>
         <div className="wrap nav-in">
