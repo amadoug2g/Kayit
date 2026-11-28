@@ -6,7 +6,7 @@ const OFFERS = [
     note: 'Contre un email ou un numéro WhatsApp',
     items: [
       'Ce que vous détenez vraiment, pièce par pièce',
-      'Le statut de chaque document, sur une échelle de cinq niveaux, de « propriété » à « pas un titre »',
+      'Le statut de chaque document, de « propriété prouvée » à « ne prouve aucun droit »',
       'Ce qui manque à votre dossier',
       'Premier message sous 24 h, analyse écrite sous 48 h après réception',
     ],

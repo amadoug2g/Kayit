@@ -8,11 +8,11 @@ export type Grade = 'A' | 'B' | 'C' | 'D' | 'E'
 export type Right = { v: 'y' | 'n' | 'c'; t: string }
 
 export const GRADES: Record<Grade, { label: string; tone: string; level: number; desc: string }> = {
-  A: { label: 'Propriété', tone: 'ok', level: 5, desc: 'Preuve de propriété quasi absolue, inscrite au Livre foncier.' },
-  B: { label: 'Droit solide, sous conditions', tone: 'ok', level: 4, desc: 'Droit réel sur une terre de l’État, limité dans le temps ou lié à une mise en valeur.' },
-  C: { label: 'Révocable', tone: 'warn', level: 3, desc: 'Droit d’usage ou d’occupation légal, mais qui peut être retiré.' },
-  D: { label: 'Preuve d’un achat', tone: 'risk', level: 2, desc: 'Prouve qu’une transaction a eu lieu, pas que le terrain est à vous.' },
-  E: { label: 'Pas un titre', tone: 'none', level: 1, desc: 'Utile, parfois indispensable, mais ne prouve aucun droit sur le terrain.' },
+  A: { label: 'Propriété prouvée', tone: 'ok', level: 5, desc: 'Le terrain est à vous : c’est inscrit au Livre foncier.' },
+  B: { label: 'Droit solide', tone: 'ok', level: 4, desc: 'Droit fort sur un terrain de l’État, pour une durée ou sous conditions.' },
+  C: { label: 'Droit révocable', tone: 'warn', level: 3, desc: 'Droit légal, mais qui peut vous être retiré.' },
+  D: { label: 'Preuve d’achat seulement', tone: 'risk', level: 2, desc: 'Prouve un paiement ou une vente, pas que le terrain est à vous.' },
+  E: { label: 'Ne prouve aucun droit', tone: 'none', level: 1, desc: 'Pièce utile, mais qui ne prouve aucun droit sur le terrain.' },
 }
 
 export type Doc = {
@@ -24,6 +24,7 @@ export type Doc = {
   issuer: string
   proves: string
   summary: string
+  source: string
   rights: { vendre: Right; hypothequer: Right; transmettre: Right; construire: Right }
   risks: string[]
   next: string
@@ -34,6 +35,7 @@ export const DOCS: Doc[] = [
     id: 'tf', group: 'Titres', name: 'Titre foncier', aka: 'TF · inscrit au Livre foncier', grade: 'A',
     issuer: 'Conservateur de la propriété foncière (DGID)',
     proves: 'Que vous êtes propriétaire, au sens plein.',
+    source: 'Loi n° 2011-07 du 30 mars 2011 portant régime de la propriété foncière',
     summary: 'C’est la seule preuve de propriété privée au Sénégal. Une fois établi, le titre foncier est en principe définitif : une personne lésée ne peut plus reprendre le terrain, seulement demander des dommages et intérêts.',
     rights: {
       vendre: { v: 'y', t: 'Devant notaire' },
@@ -48,6 +50,7 @@ export const DOCS: Doc[] = [
     id: 'bail-emph', group: 'Titres', name: 'Bail emphytéotique', aka: 'Bail de l’État, 18 à 99 ans', grade: 'B',
     issuer: 'L’État (DGID, Domaines)',
     proves: 'Un droit réel de longue durée sur un terrain de l’État.',
+    source: 'Loi n° 76-66 du 2 juillet 1976, Code du domaine de l’État',
     summary: 'Le terrain reste à l’État, mais votre droit est inscrit au Livre foncier, peut être hypothéqué et transmis. Une fois le terrain mis en valeur, le bail peut être transformé en titre foncier.',
     rights: {
       vendre: { v: 'c', t: 'Cession avec formalités' },
@@ -62,6 +65,7 @@ export const DOCS: Doc[] = [
     id: 'bail-ord', group: 'Titres', name: 'Bail ordinaire', aka: 'Bail de l’État, 18 ans au plus', grade: 'B',
     issuer: 'L’État (DGID, Domaines)',
     proves: 'Un droit de jouissance sur un terrain de l’État.',
+    source: 'Loi n° 76-66 du 2 juillet 1976, Code du domaine de l’État',
     summary: 'Plus court et plus fragile que le bail emphytéotique. Il peut être résilié si la redevance n’est pas payée ou si le terrain n’est pas mis en valeur.',
     rights: {
       vendre: { v: 'c', t: 'Avec autorisation' },
@@ -76,6 +80,7 @@ export const DOCS: Doc[] = [
     id: 'deliberation', group: 'Titres', name: 'Délibération municipale', aka: 'Affectation d’une terre du domaine national', grade: 'C',
     issuer: 'Conseil municipal, approuvé par le sous-préfet ou le préfet',
     proves: 'Un droit d’usage personnel sur une parcelle du domaine national.',
+    source: 'Loi n° 64-46 du 17 juin 1964 (domaine national) ; décret n° 72-1288 du 27 octobre 1972, modifié par le décret n° 2020-1773',
     summary: 'C’est le papier le plus répandu, et le plus mal compris. Il est légal, mais ce n’est pas une propriété : la terre reste au domaine national, le droit est personnel et la commune peut le retirer, notamment si le terrain n’est pas mis en valeur.',
     rights: {
       vendre: { v: 'n', t: 'Pas en droit : le droit est personnel' },
@@ -90,6 +95,7 @@ export const DOCS: Doc[] = [
     id: 'permis-habiter', group: 'Titres', name: 'Permis d’habiter', aka: 'Ancien titre urbain (Dakar, Pikine, Guédiawaye)', grade: 'C',
     issuer: 'L’État, autrefois',
     proves: 'Une occupation d’un terrain de l’État, souvent ancienne.',
+    source: 'Loi n° 2011-06 du 30 mars 2011 ; loi n° 2017-31 (cession définitive gratuite)',
     summary: 'Hérité des parents ou des grands-parents, il concerne surtout d’anciens quartiers de Dakar et de sa banlieue. La loi prévoit sa conversion gratuite en titre foncier, mais peu de familles l’ont demandée.',
     rights: {
       vendre: { v: 'c', t: 'Pas directement' },
@@ -104,6 +110,7 @@ export const DOCS: Doc[] = [
     id: 'permis-occuper', group: 'Titres', name: 'Permis ou autorisation d’occuper', grade: 'C',
     issuer: 'L’État (Domaines) ou l’autorité qui gère le terrain',
     proves: 'Une occupation précaire du domaine de l’État.',
+    source: 'Loi n° 76-66 du 2 juillet 1976, Code du domaine de l’État',
     summary: 'Précaire et révocable, souvent sans indemnité. Il permet d’occuper, pas de posséder.',
     rights: {
       vendre: { v: 'n', t: 'Non' },
@@ -118,6 +125,7 @@ export const DOCS: Doc[] = [
     id: 'acte-notarie', group: 'Preuves d’un achat', name: 'Acte de vente notarié', aka: 'Acte authentique · vaut ce que vaut le droit vendu', grade: 'B',
     issuer: 'Un notaire',
     proves: 'Le transfert d’un droit d’une personne à une autre.',
+    source: 'Loi n° 2011-07 du 30 mars 2011 (inscription au Livre foncier)',
     summary: 'Sur un titre foncier, c’est la seule façon de vendre, et il permet d’inscrire le nouveau propriétaire au Livre foncier. Mais il ne vaut que ce que vaut le droit vendu : un acte notarié sur une délibération ne la transforme pas en propriété.',
     rights: {
       vendre: { v: 'y', t: 'Si le droit vendu le permet' },
@@ -132,6 +140,7 @@ export const DOCS: Doc[] = [
     id: 'acte-ssp', group: 'Preuves d’un achat', name: 'Acte de vente sous seing privé', aka: 'Contrat signé entre les parties, parfois légalisé en mairie', grade: 'D',
     issuer: 'Le vendeur et l’acheteur',
     proves: 'Qu’une vente a été conclue entre deux personnes.',
+    source: 'Loi n° 2011-07 du 30 mars 2011 ; étude IPAR 2024 sur les pratiques des ménages',
     summary: 'C’est le document que les ménages citent le plus souvent pour « sécuriser » leur terrain. Pourtant, il ne fait pas de vous le propriétaire : la légalisation en mairie certifie seulement les signatures.',
     rights: {
       vendre: { v: 'n', t: 'Rien à inscrire' },
@@ -146,6 +155,7 @@ export const DOCS: Doc[] = [
     id: 'recu', group: 'Preuves d’un achat', name: 'Reçus et attestation de paiement', grade: 'D',
     issuer: 'Le vendeur ou l’intermédiaire',
     proves: 'Qu’une somme a été versée.',
+    source: 'Pratique courante ; valeur de preuve en cas de litige',
     summary: 'Gardez-les précieusement : en cas de problème, ce sont vos preuves. Mais ils ne donnent aucun droit sur le terrain.',
     rights: {
       vendre: { v: 'n', t: 'Non' },
@@ -160,6 +170,7 @@ export const DOCS: Doc[] = [
     id: 'papier-quartier', group: 'Preuves d’un achat', name: 'Papier de quartier', aka: 'Attestation du chef de village ou du délégué de quartier', grade: 'E',
     issuer: 'Chef de village ou délégué de quartier',
     proves: 'Au mieux, que des voisins reconnaissent une occupation.',
+    source: 'Loi n° 64-46 du 17 juin 1964 : l’attribution relève de la commune',
     summary: 'Depuis 1964, un chef de village n’a pas le pouvoir d’attribuer une terre : c’est la commune qui affecte. Ce papier peut aider à reconstituer l’historique, rien de plus.',
     rights: {
       vendre: { v: 'n', t: 'Non' },
@@ -174,7 +185,8 @@ export const DOCS: Doc[] = [
     id: 'bornage', group: 'Pièces utiles', name: 'Plan et procès-verbal de bornage', grade: 'E',
     issuer: 'Géomètre expert agréé, validé par le Cadastre',
     proves: 'Les limites exactes et la surface, constatées avec les voisins.',
-    summary: 'Pas un titre, mais une pièce indispensable pour aller vers le bail et le titre foncier. Un croquis fait à la main n’en tient pas lieu.',
+    source: 'Loi n° 2011-07 du 30 mars 2011 (procédure d’immatriculation)',
+    summary: 'Ne prouve aucun droit, mais indispensable pour aller vers le bail et le titre foncier. Un croquis fait à la main ne le remplace pas.',
     rights: {
       vendre: { v: 'n', t: 'Pas seul' },
       hypothequer: { v: 'n', t: 'Pas seul' },
@@ -188,6 +200,7 @@ export const DOCS: Doc[] = [
     id: 'plan-delimitation', group: 'Pièces utiles', name: 'Plan de délimitation', aka: 'Levé topographique, plan de situation', grade: 'E',
     issuer: 'Un géomètre ou un prestataire en topographie, à la demande du requérant',
     proves: 'La forme, la surface et la position d’un terrain à une date donnée.',
+    source: 'Loi n° 2011-07 du 30 mars 2011 (procédure d’immatriculation)',
     summary: 'Un relevé des limites, avec les coordonnées des bornes. Il est souvent fait sur le modèle du Cadastre (cases « Titre N° », « Réquisition ») pour préparer une délibération ou une immatriculation. Tant que ces cases sont vides, il ne prouve aucun droit sur le terrain.',
     rights: {
       vendre: { v: 'n', t: 'Pas seul' },
@@ -202,6 +215,7 @@ export const DOCS: Doc[] = [
     id: 'nicad', group: 'Pièces utiles', name: 'NICAD', aka: 'Numéro d’identification cadastrale', grade: 'E',
     issuer: 'Cadastre (DGID), souvent via le programme PROCASEF',
     proves: 'Que la parcelle existe et où elle se trouve.',
+    source: 'Décret n° 2012-396 du 27 mars 2012',
     summary: 'Chaque parcelle, titrée ou non, doit avoir un numéro unique. Très utile pour éviter les doubles attributions, mais il n’ouvre aucun droit.',
     rights: {
       vendre: { v: 'n', t: 'Pas seul' },
@@ -216,6 +230,7 @@ export const DOCS: Doc[] = [
     id: 'etat-droits', group: 'Pièces utiles', name: 'État des droits réels', grade: 'E',
     issuer: 'Conservation foncière, sur demande',
     proves: 'À une date donnée : qui est propriétaire inscrit et ce qui pèse sur le titre.',
+    source: 'Loi n° 2011-07 du 30 mars 2011 (publicité foncière)',
     summary: 'L’outil de vérification numéro un, avant tout achat sur un titre foncier. Il coûte peu et se demande en quelques jours.',
     rights: {
       vendre: { v: 'n', t: 'Vérification' },
@@ -230,6 +245,7 @@ export const DOCS: Doc[] = [
     id: 'croquis', group: 'Pièces utiles', name: 'Croquis ou plan de lotissement privé', grade: 'E',
     issuer: 'Intermédiaire ou lotisseur',
     proves: 'Rien de juridique, sauf lotissement approuvé.',
+    source: 'Audits fonciers et suspensions de lotissements, 2024-2025 (DGID)',
     summary: 'Utile pour repérer le terrain, rien de plus. Plusieurs lotissements ont été suspendus ou annulés lors des audits de 2024 et 2025.',
     rights: {
       vendre: { v: 'n', t: 'Non' },
@@ -244,6 +260,7 @@ export const DOCS: Doc[] = [
     id: 'autorisation-construire', group: 'Pièces utiles', name: 'Autorisation de construire', aka: 'Permis de construire', grade: 'E',
     issuer: 'Le maire, après instruction par l’urbanisme',
     proves: 'Le droit de bâtir une construction précise.',
+    source: 'Loi n° 2023-20, Code de l’urbanisme',
     summary: 'Elle suppose un titre sur le terrain (titre foncier, bail ou titre d’occupation reconnu), mais ne prouve pas la propriété.',
     rights: {
       vendre: { v: 'n', t: 'Non' },

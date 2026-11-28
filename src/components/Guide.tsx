@@ -70,7 +70,7 @@ export function Guide({ onAsk }: { onAsk: (formDocId: string) => void }) {
                 {DOCS.filter((d) => d.group === grp).map((d) => (
                   <button key={d.id} role="tab" aria-selected={sel === d.id} className={sel === d.id ? 'on' : ''} onClick={() => setSel(d.id)}>
                     {d.name}
-                    <span className={'chip tone-' + GRADES[d.grade].tone}>{d.grade}</span>
+                    <span className={'tone-' + GRADES[d.grade].tone} title={GRADES[d.grade].label}><span className="dot" /></span>
                   </button>
                 ))}
               </div>
@@ -83,7 +83,7 @@ export function Guide({ onAsk }: { onAsk: (formDocId: string) => void }) {
                 <h3>{doc.name}</h3>
                 {doc.aka && <div className="aka">{doc.aka}</div>}
               </div>
-              <span className="chip">{doc.grade} · {g.label}</span>
+              <span className="chip">{g.label}</span>
             </div>
             <div className="meter" aria-label={`Solidité ${g.level} sur 5`}>
               {[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= g.level ? 'f' : ''} />)}
@@ -101,6 +101,7 @@ export function Guide({ onAsk }: { onAsk: (formDocId: string) => void }) {
               <ul>{doc.risks.map((r) => <li key={r}>{r}</li>)}</ul>
             </div>
             <div className="next"><b>Prochaine étape · </b>{doc.next}</div>
+            <p className="tiny" style={{ marginTop: 14 }}>Source : {doc.source}</p>
             <div style={{ marginTop: 22, display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
               <button className="btn" onClick={() => onAsk(formId)}>J’ai ce papier : analyser mon dossier <span className="arrow">→</span></button>
               <span className="tiny">Information générale, pas un avis juridique.</span>
@@ -111,7 +112,8 @@ export function Guide({ onAsk }: { onAsk: (formDocId: string) => void }) {
         <div className="circuit">
           <h3 className="reveal" style={{ fontSize: 'clamp(28px, 3vw, 40px)' }}>Le chemin habituel, de la délibération au titre foncier</h3>
           <p className="muted reveal" style={{ marginTop: 12, maxWidth: '64ch' }}>
-            En droit, une terre du domaine national ne devient une propriété privée qu’en passant par l’État. Le circuit compte sept étapes. Les délais varient selon la commune : de quelques mois à plusieurs années.
+            Une terre du domaine national ne devient une propriété privée qu’en passant par l’État. Sept étapes. Les délais vont de quelques mois à plusieurs années selon la commune.
+            <span className="tiny" style={{ display: 'block', marginTop: 6 }}>Sources : loi n° 64-46 (domaine national), loi n° 76-66 (domaine de l’État), loi n° 2011-07 (propriété foncière).</span>
           </p>
           <div className="circuit-track reveal">
             {CIRCUIT.map(([t, p, who], i) => (
@@ -124,7 +126,8 @@ export function Guide({ onAsk }: { onAsk: (formDocId: string) => void }) {
             ))}
           </div>
           <div className="callout reveal">
-            <b>À savoir en 2026.</b> En avril 2024, l’État a suspendu de nombreuses procédures foncières à Dakar, Thiès, Mbour et Saint-Louis pour auditer les attributions. Les levées se font par étapes (janvier 2025, juillet 2026), et certains lotissements ont été annulés. Un dossier « en règle » en apparence peut donc être bloqué : c’est une raison de plus de vérifier avant d’investir.
+            <b>À savoir en 2026.</b> En avril 2024, l’État a suspendu de nombreuses procédures foncières à Dakar, Thiès, Mbour et Saint-Louis pour auditer les attributions. Les levées se font par étapes (janvier 2025, juillet 2026), et certains lotissements ont été annulés. Un dossier « en règle » en apparence peut donc être bloqué.
+            <span className="tiny" style={{ display: 'block', marginTop: 8 }}>Sources : note de service n° 818 MFB/DGID du 29 avril 2024 (Dakaractu) ; communiqués de levée, janvier 2025 et juillet 2026 (AllAfrica, APA).</span>
           </div>
         </div>
 

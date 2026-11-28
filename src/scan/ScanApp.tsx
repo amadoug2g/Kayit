@@ -195,7 +195,7 @@ function DocCard({ doc, index, owner, onChange, pages }: { doc: DocResult; index
           </select>
           <p className="tiny">{doc.typeScore ? 'Type reconnu automatiquement, modifiable.' : 'Type à choisir.'}</p>
         </div>
-        {grade && <span className="chip">{guide!.grade} · {grade.label}</span>}
+        {grade && <span className="chip">{grade.label}</span>}
       </div>
 
       <div className="thumbs-row">
@@ -245,13 +245,13 @@ function DocCard({ doc, index, owner, onChange, pages }: { doc: DocResult; index
         {cks.map((c, i) => (
           <li key={i} className={'ck ' + c.level}>
             <span className="ck-ic">{ICON[c.level]}</span>
-            <div><b>{c.title}</b>{c.detail && <span>{c.detail}</span>}</div>
+            <div><b>{c.title}</b>{c.detail && <span>{c.detail}</span>}{c.source && <small className="ck-src">Source : {c.source}</small>}</div>
           </li>
         ))}
       </ul>
 
       {guide && (
-        <div className="next"><b>Ce que vaut ce papier · </b>{guide.summary} <br /><b>Prochaine étape · </b>{guide.next}</div>
+        <div className="next"><b>Ce que vaut ce papier · </b>{guide.summary} <br /><b>Prochaine étape · </b>{guide.next}<small className="ck-src">Source : {guide.source}</small></div>
       )}
 
       <details className="raw">

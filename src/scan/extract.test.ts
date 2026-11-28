@@ -85,12 +85,12 @@ describe('plan de délimitation réel (anonymisé)', () => {
   })
   it('signale que le plan n’est pas au nom du client', () => {
     const c = checks(doc, 'Moussa Diop')
-    expect(c.some((x) => x.level === 'risk' && /pas au nom du client/.test(x.title))).toBe(true)
+    expect(c.some((x) => x.level === 'risk' && /Pas au nom du client/.test(x.title))).toBe(true)
   })
-  it('signale la case « Titre N° » vide et l’absence de réquisition', () => {
+  it('signale l’absence de titre foncier et de demande d’immatriculation', () => {
     const titles = checks(doc, '').map((x) => x.title).join(' | ')
-    expect(titles).toMatch(/Titre N° » vide/)
-    expect(titles).toMatch(/réquisition/)
+    expect(titles).toMatch(/Aucun titre foncier/)
+    expect(titles).toMatch(/Aucune demande d’immatriculation/)
   })
   it('ne trouve aucun champ inventé', () => {
     expect(extractFields(toRows(lines), '', 'plan-delimitation').find((f) => f.key === 'tf')?.value).toBe('')

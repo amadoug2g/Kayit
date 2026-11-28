@@ -38,7 +38,7 @@ const STEPS: Step[] = [
         <p>Les reçus prouvent un paiement, pas une propriété. Le croquis ne prouve aucun droit sur le terrain. Le guide plus bas détaille chaque type de papier.</p>
       </>
     ),
-    meta: ['Propriété', 'Droit solide', 'Révocable', 'Preuve d’un achat', 'Pas un titre'],
+    meta: ['Propriété prouvée', 'Droit solide', 'Droit révocable', 'Preuve d’achat seulement', 'Ne prouve aucun droit'],
     screen: () => <StatusScreen />,
   },
   {

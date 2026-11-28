@@ -8,7 +8,7 @@ export type Row = { text: string; y: number }
 export type Point = { label: string; x: number; y: number }
 
 export type Field = { key: string; label: string; value: string; confidence: 'lu' | 'déduit' | 'absent' }
-export type Check = { level: 'ok' | 'warn' | 'risk' | 'info'; title: string; detail?: string }
+export type Check = { level: 'ok' | 'warn' | 'risk' | 'info'; title: string; detail?: string; source?: string }
 
 export type DocResult = {
   pages: number[]
@@ -287,35 +287,37 @@ export function checks(doc: DocResult, ownerName: string): Check[] {
   const c: Check[] = []
   const v = (k: string) => doc.fields.find((f) => f.key === k)?.value ?? ''
   const T = strip(doc.rows.map((r) => r.text).join('\n'))
+  const LOI_TF = 'Loi n° 2011-07 du 30 mars 2011 (propriété foncière)'
+  const LOI_DN = 'Loi n° 64-46 du 17 juin 1964 (domaine national)'
 
-  // Nom du client vs nom inscrit
+  // Nom du client et nom inscrit
   const holder = v('titulaire') || v('acquereur')
   if (ownerName.trim() && holder) {
     const a = words(ownerName), b = words(holder)
     const common = a.filter((w) => b.includes(w))
-    if (common.length >= Math.min(2, a.length)) c.push({ level: 'ok', title: 'Le nom inscrit correspond au client', detail: holder })
-    else c.push({ level: 'risk', title: 'Le document n’est pas au nom du client', detail: `Nom inscrit : ${holder}. Il faudra un acte qui transfère le droit au client.` })
-  } else if (!holder) c.push({ level: 'warn', title: 'Aucun bénéficiaire lisible', detail: 'Vérifier le nom à la main sur le document.' })
+    if (common.length >= Math.min(2, a.length)) c.push({ level: 'ok', title: 'Au nom du client', detail: holder })
+    else c.push({ level: 'risk', title: 'Pas au nom du client', detail: `Nom inscrit : ${holder}.` })
+  } else if (!holder) c.push({ level: 'warn', title: 'Nom illisible', detail: 'À lire sur le document.' })
 
   if (doc.typeId === 'bornage' || doc.typeId === 'plan-delimitation') {
-    c.push({ level: 'info', title: 'Ce plan n’est pas un titre', detail: 'Il décrit les limites du terrain. Il ne prouve aucun droit : il faut le document qui attribue le terrain (délibération, bail ou titre foncier).' })
-    if (/TITRE\s*N\s*[°O]?\s*(LIVRE|$|\n|REQUISITION)/.test(T) && !v('tf')) c.push({ level: 'warn', title: 'Case « Titre N° » vide', detail: 'Le terrain n’était pas immatriculé à la date du plan.' })
-    if (/REQUISITION/.test(T) && !v('requisition')) c.push({ level: 'warn', title: 'Pas de numéro de réquisition d’immatriculation', detail: 'Aucune procédure d’immatriculation n’apparaît engagée sur ce plan.' })
-    if (/\bT\.?\s?N\.?\s?I\b/.test(T)) c.push({ level: 'info', title: 'Entouré de terrains non immatriculés (T.N.I.)', detail: 'Zone du domaine national : c’est la commune qui attribue, par délibération.' })
-    if (!/GEOMETRE|AGREE/.test(T)) c.push({ level: 'warn', title: 'Pas de mention « géomètre agréé »', detail: 'Le cachet est celui d’un prestataire. Vérifier son agrément avant d’utiliser ce plan pour une immatriculation.' })
-    if (!/CADASTRE|VISA/.test(T)) c.push({ level: 'warn', title: 'Pas de visa du Cadastre visible' })
+    c.push({ level: 'info', title: 'Ce plan ne prouve aucun droit', detail: 'Il montre les limites du terrain. Il faut aussi le papier qui l’attribue : délibération, bail ou titre foncier.', source: LOI_TF })
+    if (/TITRE\s*N\s*[°O]?\s*(LIVRE|$|\n|REQUISITION)/.test(T) && !v('tf')) c.push({ level: 'warn', title: 'Aucun titre foncier', detail: 'Case « Titre N° » vide : terrain non immatriculé à la date du plan.' })
+    if (/REQUISITION/.test(T) && !v('requisition')) c.push({ level: 'warn', title: 'Aucune demande d’immatriculation', detail: 'Case « Réquisition » vide.' })
+    if (/\bT\.?\s?N\.?\s?I\b/.test(T)) c.push({ level: 'info', title: 'Voisins non immatriculés (T.N.I.)', detail: 'Zone du domaine national : c’est la commune qui attribue les terrains.', source: LOI_DN })
+    if (!/GEOMETRE|AGREE/.test(T)) c.push({ level: 'warn', title: 'Géomètre agréé non mentionné', detail: 'Vérifier l’agrément de celui qui a signé.' })
+    if (!/CADASTRE|VISA/.test(T)) c.push({ level: 'warn', title: 'Pas de visa du Cadastre' })
   }
   if (doc.typeId === 'deliberation') {
-    if (/APPROUV|SOUS[-\s]?PREFET|PREFET/.test(T)) c.push({ level: 'ok', title: 'Mention d’approbation par l’autorité administrative' })
-    else c.push({ level: 'risk', title: 'Pas d’approbation visible du sous-préfet ou du préfet', detail: 'Sans approbation, la délibération n’est pas exécutoire.' })
-    c.push({ level: 'info', title: 'À vérifier en mairie', detail: 'Présence au registre foncier communal et absence d’attribution à une autre personne.' })
+    if (/APPROUV|SOUS[-\s]?PREFET|PREFET/.test(T)) c.push({ level: 'ok', title: 'Approbation administrative mentionnée' })
+    else c.push({ level: 'risk', title: 'Pas d’approbation du préfet ou du sous-préfet', detail: 'Sans elle, la délibération ne s’applique pas.', source: 'Décret n° 72-1288 du 27 octobre 1972, modifié en 2020' })
+    c.push({ level: 'info', title: 'À vérifier en mairie', detail: 'Inscrite au registre, et attribuée à personne d’autre.' })
   }
   if (doc.typeId === 'tf') {
     c.push({ level: v('tf') ? 'ok' : 'warn', title: v('tf') ? `Titre foncier n° ${v('tf')}` : 'Numéro de titre illisible' })
-    c.push({ level: 'info', title: 'Demander un état des droits réels récent', detail: 'À la Conservation foncière : propriétaire inscrit, hypothèques, charges.' })
+    c.push({ level: 'info', title: 'Demander un état des droits réels', detail: 'À la Conservation foncière : propriétaire inscrit, hypothèques.', source: LOI_TF })
   }
-  if (doc.typeId === 'acte-ssp') c.push({ level: 'risk', title: 'Acte sous seing privé', detail: 'Prouve une vente entre deux personnes, pas la propriété. Identifier le droit vendu.' })
-  if (doc.typeId === 'recu') c.push({ level: 'info', title: 'Preuve de paiement', detail: v('montant') ? `Montant lu : ${v('montant')}.` : 'Montant non lu.' })
+  if (doc.typeId === 'acte-ssp') c.push({ level: 'risk', title: 'Ne prouve pas la propriété', detail: 'Seule l’inscription au Livre foncier le fait.', source: LOI_TF })
+  if (doc.typeId === 'recu') c.push({ level: 'info', title: 'Preuve de paiement', detail: v('montant') ? `Montant : ${v('montant')}.` : 'Montant illisible.' })
 
   // Géométrie
   if (doc.points.length >= 3) {
@@ -324,17 +326,18 @@ export function checks(doc: DocResult, ownerName: string): Check[] {
     const good = doc.points.filter((p) => !out.includes(p.label))
     const A = polygonArea(doc.points)
     const fix = stated ? suggestFix(doc.points, stated.m2) : null
-    if (fix) c.push({ level: 'warn', title: `Correction proposée : ${fix.label} ${fix.axis.toUpperCase()} = ${fix.to.toFixed(2)}`, detail: `Au lieu de ${fix.from.toFixed(2)}. Avec cette valeur, la surface retombe sur ${Math.round(fix.area).toLocaleString('fr-FR')} m² et les côtés voisins mesurent ${fix.sides[0].toFixed(2)} m et ${fix.sides[1].toFixed(2)} m, à comparer aux cotes du plan. C’est une hypothèse de calcul : elle se confirme sur le terrain ou auprès du géomètre.` })
-    if (out.length) c.push({ level: 'risk', title: `Coordonnée suspecte : ${out.join(', ')}`, detail: `Les deux côtés qui touchent ce point mesurent plus de quatre fois le côté médian. Erreur sur le document ou erreur de lecture : comparer au papier.` })
+    const m2 = (n: number) => `${Math.round(n).toLocaleString('fr-FR')} m²`
+    if (out.length) c.push({ level: 'risk', title: `Borne ${out.join(', ')} suspecte`, detail: 'Ses deux côtés sont anormalement longs.' })
+    if (fix) c.push({ level: 'warn', title: `Correction proposée : ${fix.label} ${fix.axis.toUpperCase()} = ${fix.to.toFixed(2)}`, detail: `Au lieu de ${fix.from.toFixed(2)}. Surface retrouvée : ${m2(fix.area)}. Côtés : ${fix.sides[0].toFixed(2)} m et ${fix.sides[1].toFixed(2)} m. À confirmer avec le géomètre.` })
     if (stated) {
       const ecart = (A - stated.m2) / stated.m2
-      if (Math.abs(ecart) <= 0.02) c.push({ level: 'ok', title: 'Surface cohérente avec les coordonnées', detail: `${Math.round(A).toLocaleString('fr-FR')} m² calculés pour ${stated.m2.toLocaleString('fr-FR')} m² annoncés.` })
-      else c.push({ level: 'risk', title: 'Surface incohérente avec les coordonnées', detail: `${Math.round(A).toLocaleString('fr-FR')} m² calculés à partir des ${doc.points.length} bornes lues, ${stated.m2.toLocaleString('fr-FR')} m² annoncés (${ecart > 0 ? '+' : ''}${Math.round(ecart * 100)} %).${out.length ? ` Commencer par vérifier ${out.join(', ')}.` : ''} Une borne manquante ou mal lue suffit à fausser le calcul.` })
+      if (Math.abs(ecart) <= 0.02) c.push({ level: 'ok', title: 'Surface cohérente', detail: `Calculée : ${m2(A)}. Annoncée : ${m2(stated.m2)}.` })
+      else c.push({ level: 'risk', title: 'Surface incohérente', detail: `Calculée : ${m2(A)}. Annoncée : ${m2(stated.m2)}.` })
     }
     if (good.length >= 3 && good[0].x > 150000 && good[0].x < 850000) {
       const cx = good.reduce((s, p) => s + p.x, 0) / good.length, cy = good.reduce((s, p) => s + p.y, 0) / good.length
       const { lat, lon } = utmToLatLon(cx, cy)
-      c.push({ level: 'info', title: 'Position du terrain', detail: `${lat.toFixed(5)}, ${lon.toFixed(5)} (UTM 28N supposé)` })
+      c.push({ level: 'info', title: 'Position', detail: `${lat.toFixed(5)}, ${lon.toFixed(5)}` })
     }
   }
   return c

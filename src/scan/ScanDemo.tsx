@@ -66,9 +66,9 @@ export function ScanDemo() {
                 <div className="screen-title">Vérifications</div>
                 <div className="check">
                   {[
-                    ['none', 'Pas un titre', 'Ce plan ne prouve aucun droit.'],
-                    ['risk', 'Borne B1 suspecte', 'Ses deux côtés sont aberrants.'],
-                    ['warn', 'Correction proposée', 'B1 Y = …159,80 : la surface retombe sur 1 240 m².'],
+                    ['none', 'Ne prouve aucun droit', 'C’est un plan, pas un titre de propriété.'],
+                    ['risk', 'Borne B1 suspecte', 'Ses deux côtés sont anormalement longs.'],
+                    ['warn', 'Correction proposée', 'B1 Y = …159,80. Surface retrouvée : 1 240 m².'],
                     ['risk', 'Pas au nom du client', 'Nom inscrit : A. EXEMPLE.'],
                   ].map(([tone, t, d], i) => (
                     <div className={'check-item tone-' + tone} key={t} style={{ animationDelay: i * 0.35 + 's' }}>
