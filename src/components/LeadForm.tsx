@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { DOCS, FORM_DOCS, GOALS, GRADES } from '../data/documents'
 
-import { FORM_ENDPOINT as ENDPOINT } from '../config'
+import { IS_LIVE } from '../config'
+import { sendLead } from '../lead'
 
 const GOAL_HINT: Record<string, string> = {
   Sécuriser: 'Les vérifications à faire en premier, et comment éviter une double attribution.',
@@ -32,22 +33,9 @@ export function LeadForm({ prefill }: { prefill: string | null }) {
     setErr('')
     if (trap) { setState('done'); return } // robot : on ne transmet rien
     setState('sending')
-    if (ENDPOINT) {
+    if (IS_LIVE) {
       try {
-        const r = await fetch(ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            _subject: `Kayit : nouveau dossier (${FORM_DOCS.find((f) => f.id === doc)?.label ?? doc}, ${goal})`,
-            ...(via === 'email' ? { email: contact } : { whatsapp: contact }),
-            canal: via === 'email' ? 'Email' : 'WhatsApp',
-            document: FORM_DOCS.find((f) => f.id === doc)?.label ?? doc,
-            objectif: goal,
-            consentement: 'Oui, case cochée le ' + new Date().toLocaleString('fr-FR'),
-            page: location.href,
-          }),
-        })
-        if (!r.ok) throw new Error()
+        await sendLead({ canal: via, contact: contact.trim(), document: FORM_DOCS.find((f) => f.id === doc)?.label ?? doc, objectif: goal })
       } catch {
         setState('idle')
         return setErr('L’envoi n’a pas abouti. Vérifiez votre connexion et réessayez.')
@@ -102,7 +90,7 @@ export function LeadForm({ prefill }: { prefill: string | null }) {
                   <li>Objectif « {goal.toLowerCase()} » : {GOAL_HINT[goal]}</li>
                 </ul>
               </div>
-              {!ENDPOINT && (
+              {!IS_LIVE && (
                 <p className="tiny" style={{ marginTop: 16 }}>Version de démonstration : aucune donnée n’a été envoyée ni enregistrée.</p>
               )}
             </div>

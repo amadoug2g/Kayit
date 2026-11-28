@@ -1,11 +1,10 @@
 /*
- * Formulaire : identifiant du formulaire Formspree (la partie après /f/ dans https://formspree.io/f/xxxxxxxx).
- * Il n'est pas secret : il apparaît dans la page de toute façon.
- * Vide = mode démonstration (rien n'est envoyé). La variable VITE_FORM_ENDPOINT, si elle est définie, a priorité.
+ * Réception des demandes du formulaire : base Supabase (table « demandes », voir supabase/schema.sql).
+ * L'URL du projet et la clé « anon » sont publiques par conception : la sécurité vient des règles
+ * de la base (RLS), qui n'autorisent qu'à AJOUTER une demande, jamais à lire celles des autres.
+ * Vides = mode démonstration (rien n'est envoyé). Les variables VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY ont priorité.
  */
-export const FORMSPREE_ID = ''
+export const SUPABASE_URL: string = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || ''
+export const SUPABASE_ANON_KEY: string = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || ''
 
-export const FORM_ENDPOINT: string =
-  (import.meta.env.VITE_FORM_ENDPOINT as string | undefined) || (FORMSPREE_ID ? `https://formspree.io/f/${FORMSPREE_ID}` : '')
-
-export const IS_LIVE = FORM_ENDPOINT !== ''
+export const IS_LIVE = SUPABASE_URL !== '' && SUPABASE_ANON_KEY !== ''

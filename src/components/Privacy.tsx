@@ -11,7 +11,7 @@ export function Privacy() {
         <h3>Qui y a accès</h3>
         <p>L’analyste en charge de votre dossier. Si vous choisissez l’accompagnement, le notaire ou le géomètre partenaire concerné, avec votre accord.</p>
         <h3>Où sont-elles stockées</h3>
-        <p>Les réponses au formulaire transitent par Formspree, un service d’envoi de formulaires, qui nous les transmet par email. Formspree agit comme sous-traitant et s’engage par contrat sur la protection des données (clauses contractuelles types de la Commission européenne). Vos documents, eux, ne passent jamais par ce site : vous nous les envoyez directement par WhatsApp ou par email.</p>
+        <p>Les réponses au formulaire sont enregistrées dans une base de données hébergée dans l’Union européenne (Supabase, sous-traitant engagé par contrat sur la protection des données). Seule l’équipe Kayit peut les consulter. Vos documents, eux, ne passent jamais par ce site : vous nous les envoyez directement par WhatsApp ou par email.</p>
         <h3>Combien de temps</h3>
         <p>Jusqu’à ce que vous demandiez leur suppression, et au plus tard 12 mois après notre dernier échange.</p>
         <h3>Vos droits</h3>

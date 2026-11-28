@@ -63,7 +63,8 @@ const RULES: Rule[] = [
   { id: 'acte-ssp', label: 'Acte de vente sous seing privé', any: [/ACTE\s*DE\s*VENTE/, /CONTRAT\s*DE\s*VENTE/, /\bVENDEUR\b/, /\bACQUEREUR\b/, /CESSION/], minus: [/NOTAIRE/, /PAR\s*DEVANT/] },
   { id: 'recu', label: 'Reçu de paiement', any: [/\bRECU\b/, /QUITTANCE/, /LA\s*SOMME\s*DE/, /VERSEMENT/], boost: [/F\s?CFA/, /FRANCS/] },
   { id: 'papier-quartier', label: 'Papier de quartier', any: [/CHEF\s*DE\s*VILLAGE/, /DELEGUE\s*DE\s*QUARTIER/, /ATTESTATION\s*DE\s*(VENTE|PROPRIETE|CESSION)/] },
-  { id: 'bornage', label: 'Plan de délimitation / bornage', any: [/DELIMITATION/, /BORNAGE/, /\bLEVE\b/, /COORDONNEES/, /PLAN\s*DE\s*SITUATION/], boost: [/ECHELLE/, /SUPERFICIE/, /\bT\.?N\.?I\.?\b/, /NORD/] },
+  { id: 'bornage', label: 'Procès-verbal de bornage', any: [/PROCES[-\s]?VERBAL\s*DE\s*BORNAGE/, /\bBORNAGE\s*CONTRADICTOIRE/], boost: [/COORDONNEES/, /RIVERAINS?/] },
+  { id: 'plan-delimitation', label: 'Plan de délimitation', any: [/DELIMITATION/, /\bLEVE\b/, /COORDONNEES/, /PLAN\s*DE\s*SITUATION/, /BORNAGE/], boost: [/ECHELLE/, /SUPERFICIE/, /\bT\.?N\.?I\.?\b/, /NORD/] },
   { id: 'autorisation-construire', label: 'Autorisation de construire', any: [/AUTORISATION\s*DE\s*CONSTRUIRE/, /PERMIS\s*DE\s*CONSTRUIRE/] },
   { id: 'permis-habiter', label: 'Permis d’habiter', any: [/PERMIS\s*D'?HABITER/] },
   { id: 'permis-occuper', label: 'Permis d’occuper', any: [/PERMIS\s*D'?OCCUPER/, /AUTORISATION\s*D'?OCCUPER/] },
@@ -77,7 +78,7 @@ export function classify(text: string, points: number) {
     if (!s) continue
     s += (r.boost ?? []).filter((re) => re.test(T)).length
     s -= (r.minus ?? []).filter((re) => re.test(T)).length * 3
-    if (r.id === 'bornage' && points >= 3) s += 4
+    if (r.id === 'plan-delimitation' && points >= 3) s += 4
     if (r.id === 'tf' && !/TITRE\s*FONCIER|T\.?F\.?\s*N\s*[°O]\s*\d/.test(T)) s -= 2 // simple en-tête « TITRE N° » vide
     if (s > best.score) best = { id: r.id, label: r.label, score: s }
   }
@@ -101,7 +102,7 @@ export function findDates(text: string): string[] {
 export function parseArea(text: string): { m2: number; raw: string } | null {
   const T = strip(text).replace(/\s+/g, ' ')
   const m = T.match(/SUPERFICIE\s*[=:]?\s*((?:\d+(?:[.,]\d+)?\s*(?:HA|CA|A|M2|M²)(?![A-Z])\s*)+)/)
-  const src = m ? m[1] : (T.match(/(\d[\d.,\s]*\s*(?:HA|M2|M²)\b(?:\s*\d+\s*A\b)?(?:\s*\d+\s*CA\b)?)/)?.[1] ?? '')
+  const src = m ? m[1] : (T.match(/(\d[\d.,\s]*\s*(?:HA|M2|M²)(?![A-Z0-9])(?:\s*\d+\s*A(?![A-Z]))?(?:\s*\d+\s*CA(?![A-Z]))?)/)?.[1] ?? '')
   if (!src) return null
   let total = 0, found = false
   const ha = src.match(/(\d+(?:[.,]\d+)?)\s*HA/); if (ha) { total += num(ha[1]) * 10000; found = true }
@@ -180,7 +181,7 @@ export function extractFields(rows: Row[], text: string, typeId: string): Field[
   add('commune', 'Commune', cleanPlace(after(rows, /COMMUNE\s*(?:DE|D')\s*/)))
   add('lieu', 'Lieu / situation', cleanPlace(after(rows, /(?:SITUATION|LIEU[-\s]?DIT|SIS\s*A|VILLAGE\s*DE)\s*:?\s*/)))
   const who = after(rows, /(?:RECU\s*DE\s*(?:M\.|MME\.?|MONSIEUR|MADAME)|REQUERANT\s*\(?E?\)?|BENEFICIAIRE|ATTRIBUTAIRE|TITULAIRE|PROPRIETAIRE|AU\s*PROFIT\s*D[E'U]\s*(?:M\.|MME|MONSIEUR|MADAME)?)\s*:?\s*/)
-  add('titulaire', typeId === 'bornage' ? 'Requérant' : typeId === 'recu' ? 'Payé par' : 'Bénéficiaire / titulaire', spaceName(who.replace(/[^A-Za-zÀ-ÿ' .-]/g, '').trim()))
+  add('titulaire', typeId === 'bornage' || typeId === 'plan-delimitation' ? 'Requérant' : typeId === 'recu' ? 'Payé par' : 'Bénéficiaire / titulaire', spaceName(who.replace(/[^A-Za-zÀ-ÿ' .-]/g, '').trim()))
   add('vendeur', 'Vendeur', after(rows, /VENDEUR\s*:?\s*/))
   add('acquereur', 'Acquéreur', after(rows, /ACQUEREUR\s*:?\s*/))
   const area = parseArea(text)
@@ -226,6 +227,44 @@ export function outliers(pts: Point[]): string[] {
   }).map((p) => p.label)
 }
 
+const signedArea = (pts: Point[]) => {
+  let s = 0
+  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; s += a.x * b.y - b.x * a.y }
+  return s / 2
+}
+
+export type Fix = { label: string; axis: 'x' | 'y'; from: number; to: number; area: number; sides: [number, number] }
+
+/**
+ * Pour une borne suspecte, cherche la valeur unique de X ou de Y qui redonne exactement la surface annoncée
+ * (la surface varie linéairement avec une seule coordonnée). Retient la correction qui fait disparaître
+ * l'anomalie et qui ressemble le plus à une faute de frappe (le moins de chiffres modifiés).
+ */
+export function suggestFix(pts: Point[], statedM2: number): Fix | null {
+  const bad = outliers(pts)
+  if (bad.length !== 1 || !statedM2) return null
+  const i = pts.findIndex((p) => p.label === bad[0])
+  const n = pts.length, prev = pts[(i - 1 + n) % n], next = pts[(i + 1) % n]
+  const S = signedArea(pts)
+  const cands: Fix[] = []
+  for (const axis of ['x', 'y'] as const) {
+    const slope = axis === 'y' ? (prev.x - next.x) / 2 : (next.y - prev.y) / 2
+    if (Math.abs(slope) < 1e-6) continue
+    for (const target of [statedM2, -statedM2]) {
+      const to = Math.round((pts[i][axis] + (target - S) / slope) * 100) / 100
+      const moved = pts.map((p, j) => (j === i ? { ...p, [axis]: to } : p))
+      if (outliers(moved).length) continue
+      cands.push({ label: pts[i].label, axis, from: pts[i][axis], to, area: polygonArea(moved), sides: [dist(prev, moved[i]), dist(moved[i], next)] })
+    }
+  }
+  const digitsChanged = (a: number, b: number) => {
+    const A = a.toFixed(2), B = b.toFixed(2)
+    return A.length !== B.length ? 99 : [...A].filter((c, k) => c !== B[k]).length
+  }
+  cands.sort((a, b) => digitsChanged(a.from, a.to) - digitsChanged(b.from, b.to))
+  return cands[0] ?? null
+}
+
 /** UTM fuseau 28N (WGS84) vers latitude/longitude. Le fuseau 28 couvre l'essentiel du Sénégal. */
 export function utmToLatLon(E: number, N: number, zone = 28) {
   const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2)
@@ -258,7 +297,7 @@ export function checks(doc: DocResult, ownerName: string): Check[] {
     else c.push({ level: 'risk', title: 'Le document n’est pas au nom du client', detail: `Nom inscrit : ${holder}. Il faudra un acte qui transfère le droit au client.` })
   } else if (!holder) c.push({ level: 'warn', title: 'Aucun bénéficiaire lisible', detail: 'Vérifier le nom à la main sur le document.' })
 
-  if (doc.typeId === 'bornage') {
+  if (doc.typeId === 'bornage' || doc.typeId === 'plan-delimitation') {
     c.push({ level: 'info', title: 'Ce plan n’est pas un titre', detail: 'Il décrit les limites du terrain. Il ne prouve aucun droit : il faut le document qui attribue le terrain (délibération, bail ou titre foncier).' })
     if (/TITRE\s*N\s*[°O]?\s*(LIVRE|$|\n|REQUISITION)/.test(T) && !v('tf')) c.push({ level: 'warn', title: 'Case « Titre N° » vide', detail: 'Le terrain n’était pas immatriculé à la date du plan.' })
     if (/REQUISITION/.test(T) && !v('requisition')) c.push({ level: 'warn', title: 'Pas de numéro de réquisition d’immatriculation', detail: 'Aucune procédure d’immatriculation n’apparaît engagée sur ce plan.' })
@@ -280,10 +319,12 @@ export function checks(doc: DocResult, ownerName: string): Check[] {
 
   // Géométrie
   if (doc.points.length >= 3) {
+    const stated = parseArea(doc.rows.map((r) => r.text).join('\n'))
     const out = outliers(doc.points)
     const good = doc.points.filter((p) => !out.includes(p.label))
     const A = polygonArea(doc.points)
-    const stated = parseArea(doc.rows.map((r) => r.text).join('\n'))
+    const fix = stated ? suggestFix(doc.points, stated.m2) : null
+    if (fix) c.push({ level: 'warn', title: `Correction proposée : ${fix.label} ${fix.axis.toUpperCase()} = ${fix.to.toFixed(2)}`, detail: `Au lieu de ${fix.from.toFixed(2)}. Avec cette valeur, la surface retombe sur ${Math.round(fix.area).toLocaleString('fr-FR')} m² et les côtés voisins mesurent ${fix.sides[0].toFixed(2)} m et ${fix.sides[1].toFixed(2)} m, à comparer aux cotes du plan. C’est une hypothèse de calcul : elle se confirme sur le terrain ou auprès du géomètre.` })
     if (out.length) c.push({ level: 'risk', title: `Coordonnée suspecte : ${out.join(', ')}`, detail: `Les deux côtés qui touchent ce point mesurent plus de quatre fois le côté médian. Erreur sur le document ou erreur de lecture : comparer au papier.` })
     if (stated) {
       const ecart = (A - stated.m2) / stated.m2

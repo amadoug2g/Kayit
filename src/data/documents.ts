@@ -185,6 +185,20 @@ export const DOCS: Doc[] = [
     next: 'Vérifiez que le géomètre est agréé et que le plan a été déposé au Cadastre.',
   },
   {
+    id: 'plan-delimitation', group: 'Pièces utiles', name: 'Plan de délimitation', aka: 'Levé topographique, plan de situation', grade: 'E',
+    issuer: 'Un géomètre ou un prestataire en topographie, à la demande du requérant',
+    proves: 'La forme, la surface et la position d’un terrain à une date donnée.',
+    summary: 'Un relevé des limites, avec les coordonnées des bornes. Il est souvent fait sur le modèle du Cadastre (cases « Titre N° », « Réquisition ») pour préparer une délibération ou une immatriculation. Tant que ces cases sont vides, il ne prouve aucun droit sur le terrain.',
+    rights: {
+      vendre: { v: 'n', t: 'Pas seul' },
+      hypothequer: { v: 'n', t: 'Pas seul' },
+      transmettre: { v: 'n', t: 'Pas seul' },
+      construire: { v: 'c', t: 'Pièce du dossier' },
+    },
+    risks: ['Erreur de coordonnées ou de surface', 'Prestataire non agréé : plan refusé pour l’immatriculation', 'Plan qui ne correspond pas à la délibération'],
+    next: 'Retrouvez le document qui attribue le terrain (délibération, bail ou titre) et vérifiez que surface et limites concordent.',
+  },
+  {
     id: 'nicad', group: 'Pièces utiles', name: 'NICAD', aka: 'Numéro d’identification cadastrale', grade: 'E',
     issuer: 'Cadastre (DGID), souvent via le programme PROCASEF',
     proves: 'Que la parcelle existe et où elle se trouve.',

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DOCS, GRADES } from '../data/documents'
-import { analysePages, checks, dist, lookupLatLon, outliers, polygonArea, type Check, type DocResult, type OcrLine } from './extract'
+import { analysePages, checks, dist, lookupLatLon, outliers, parseArea, polygonArea, suggestFix, type Check, type DocResult, type OcrLine } from './extract'
 import { loadEngine, readImage } from './engine'
+import { ScanDemo } from './ScanDemo'
 import './scan.css'
 
 type Page = { id: number; file: File; url: string; lines?: OcrLine[]; ms?: number; error?: string }
@@ -143,6 +144,8 @@ export default function ScanApp() {
           {status && <p className="scan-status" aria-live="polite">{busy && <span className="spin" />}{status}</p>}
         </section>
 
+        {pages.length === 0 && <ScanDemo />}
+
         {phase === 'done' && docs.length === 0 && <p className="muted">Aucun texte lisible. Reprenez la photo plus près, à plat, avec plus de lumière.</p>}
 
         {docs.map((d, i) => <DocCard key={i} doc={d} index={i} owner={owner} onChange={(patch) => updateDoc(i, patch)} pages={pages} />)}
@@ -166,6 +169,9 @@ function DocCard({ doc, index, owner, onChange, pages }: { doc: DocResult; index
   const cks = checks(doc, owner)
   const out = outliers(doc.points)
   const ll = lookupLatLon(doc)
+  const stated = parseArea(doc.rows.map((r) => r.text).join('\n'))
+  const fix = stated ? suggestFix(doc.points, stated.m2) : null
+  const applyFix = () => fix && onChange({ points: doc.points.map((p) => (p.label === fix.label ? { ...p, [fix.axis]: fix.to } : p)) })
 
   const setField = (key: string, value: string) =>
     onChange({ fields: doc.fields.map((f) => (f.key === key ? { ...f, value, confidence: value ? (f.confidence === 'absent' ? 'déduit' : f.confidence) : 'absent' } : f)) })
@@ -226,6 +232,7 @@ function DocCard({ doc, index, owner, onChange, pages }: { doc: DocResult; index
             </table>
           </div>
           <div className="pts-foot">
+            {fix && <button className="btn" onClick={applyFix}>Corriger {fix.label} : {fix.axis.toUpperCase()} = {fix.to.toFixed(2)}</button>}
             <button className="btn btn-ghost" onClick={addPoint}>Ajouter une borne</button>
             {doc.points.length >= 3 && <span className="tiny">Surface calculée : <b>{Math.round(polygonArea(doc.points)).toLocaleString('fr-FR')} m²</b></span>}
             {ll && <a className="tiny link" href={`https://www.openstreetmap.org/?mlat=${ll.lat.toFixed(6)}&mlon=${ll.lon.toFixed(6)}#map=17/${ll.lat.toFixed(6)}/${ll.lon.toFixed(6)}`} target="_blank" rel="noopener noreferrer">Voir sur la carte</a>}
