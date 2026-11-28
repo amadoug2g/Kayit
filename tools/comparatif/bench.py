@@ -66,6 +66,8 @@ def image_b64(path, max_side=2000):
 
 
 def appel(modele, consigne, images):
+    if modele.startswith('claude-'):
+        return appel_claude(modele, consigne, images)
     contenu = [{'type': 'text', 'text': consigne}] + [
         {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + image_b64(PAPIERS / i)}} for i in images]
     corps = {'model': modele, 'messages': [{'role': 'user', 'content': contenu}], 'temperature': 0,
@@ -83,6 +85,25 @@ def appel(modele, consigne, images):
             raise
     txt = rep['choices'][0]['message']['content']
     return lire_json(txt), round(time.time() - t, 1), rep.get('usage', {})
+
+
+def appel_claude(modele, consigne, images):
+    """Claude via le SDK officiel anthropic (clé : ANTHROPIC_API_KEY). Même consigne, temperature non envoyée.
+    Réflexion adaptative et effort par défaut du modèle ; seuls les blocs texte sont lus."""
+    import anthropic
+    client = anthropic.Anthropic(max_retries=5)
+    contenu = [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/jpeg', 'data': image_b64(PAPIERS / i)}}
+               for i in images] + [{'type': 'text', 'text': consigne}]
+    t = time.time()
+    with client.messages.stream(model=modele, max_tokens=32000,
+                                messages=[{'role': 'user', 'content': contenu}]) as flux:
+        rep = flux.get_final_message()
+    if rep.stop_reason == 'refusal':
+        return {'erreur': 'refus', 'details': str(rep.stop_details)}, round(time.time() - t, 1), rep.usage.model_dump()
+    txt = ''.join(b.text for b in rep.content if b.type == 'text')
+    sortie = lire_json(txt)
+    if rep.stop_reason == 'max_tokens': sortie['tronque'] = True
+    return sortie, round(time.time() - t, 1), rep.usage.model_dump()
 
 
 def lire_json(txt):
