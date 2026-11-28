@@ -245,7 +245,7 @@ function DocCard({ doc, index, owner, onChange, pages }: { doc: DocResult; index
         {cks.map((c, i) => (
           <li key={i} className={'ck ' + c.level}>
             <span className="ck-ic">{ICON[c.level]}</span>
-            <div><b>{c.title}</b>{c.detail && <span>{c.detail}</span>}{c.source && <small className="ck-src">Source : {c.source}</small>}</div>
+            <div><b>{c.title}</b>{c.detail && <span>{c.detail}</span>}{c.source && <small className="ck-src">Source : {c.source}</small>}{c.why && <details className="why"><summary>Pourquoi ?</summary><ol>{c.why.map((w, k) => <li key={k}>{w}</li>)}</ol></details>}</div>
           </li>
         ))}
       </ul>

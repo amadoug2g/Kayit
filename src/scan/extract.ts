@@ -1,6 +1,6 @@
 /*
- * Kayit Scan : du texte lu (OCR) aux champs, puis aux vérifications.
- * Fonctions pures, sans dépendance au navigateur : testables à part et indépendantes du moteur de lecture.
+ * Kayit Scan : du texte lu (OCR) aux champs, puis aux vérifications.
+ * Fonctions pures, sans dépendance au navigateur : testables à part et indépendantes du moteur de lecture.
  */
 
 export type OcrLine = { text: string; box: number[][]; score?: number }
@@ -8,7 +8,7 @@ export type Row = { text: string; y: number }
 export type Point = { label: string; x: number; y: number }
 
 export type Field = { key: string; label: string; value: string; confidence: 'lu' | 'déduit' | 'absent' }
-export type Check = { level: 'ok' | 'warn' | 'risk' | 'info'; title: string; detail?: string; source?: string }
+export type Check = { level: 'ok' | 'warn' | 'risk' | 'info'; title: string; detail?: string; source?: string; why?: string[] }
 
 export type DocResult = {
   pages: number[]
@@ -112,7 +112,7 @@ export function parseArea(text: string): { m2: number; raw: string } | null {
   return found ? { m2: Math.round(total * 100) / 100, raw: src.trim() } : null
 }
 
-// Mots qui ouvrent un autre champ : la valeur lue s'arrête avant eux (deux colonnes fusionnées sur une ligne).
+// Mots qui ouvrent un autre champ : la valeur lue s'arrête avant eux (deux colonnes fusionnées sur une ligne).
 const STOP = /(?:REQUISITION|SITUATION|DELIMITATION|TITRE|N\s*°|LIVRE|COMMUNE|REGION|DEPARTEMENT|REQUERANT|SUPERFICIE|ECHELLE|LA\s*SOMME|POUR\s|LE\s*\d|DATE|NE\s*LE|DEMEURANT|DOMICILIE)/
 
 function after(rows: Row[], re: RegExp, max = 60): string {
@@ -169,7 +169,7 @@ export function extractFields(rows: Row[], text: string, typeId: string): Field[
   const T = strip(text)
   const f: Field[] = []
   const add = (key: string, label: string, value: string, confidence: Field['confidence'] = 'lu') =>
-    f.push({ key, label, value, confidence: value ? confidence : 'absent' })
+    f.push({ key, label, value, confidence: value ? confidence : 'absent' })
 
   const num1 = (re: RegExp) => T.match(re)?.[1]?.trim() ?? ''
   add('tf', 'N° de titre foncier', num1(/(?:TITRE\s*FONCIER|\bT\.?F\.?)\s*N\s*[°O]?\s*([\d\s/-]{2,})/))
@@ -190,7 +190,7 @@ export function extractFields(rows: Row[], text: string, typeId: string): Field[
   add('echelle', 'Échelle', [...new Set(scale)].join(' · '))
   const dates = findDates(text)
   add('date', 'Date', dates.at(-1) ?? '')
-  // « 15000oo » : le moteur confond parfois 0 et o
+  // « 15000oo » : le moteur confond parfois 0 et o
   const T0 = T.replace(/(\d)[O]+/g, (m, d) => d + '0'.repeat(m.length - 1))
   const amount = T0.match(/(\d{1,3}(?:[\s.]\d{3})+|\d{4,})\s*(?:F\s?CFA|FCFA|FRANCS|F\b)/)
   add('montant', 'Montant', amount ? (+amount[1].replace(/[\s.]/g, '')).toLocaleString('fr-FR') + ' F CFA' : '')
@@ -215,7 +215,7 @@ export function polygonArea(pts: Point[]) {
   return Math.abs(s) / 2
 }
 
-/** Points dont les deux côtés sont anormalement longs : probable erreur de saisie ou de lecture. */
+/** Points dont les deux côtés sont anormalement longs : probable erreur de saisie ou de lecture. */
 export function outliers(pts: Point[]): string[] {
   if (pts.length < 4) return []
   const sides = pts.map((p, i) => dist(p, pts[(i + 1) % pts.length]))
@@ -265,6 +265,46 @@ export function suggestFix(pts: Point[], statedM2: number): Fix | null {
   return cands[0] ?? null
 }
 
+const fr = (n: number, d = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d })
+
+/** Les cotes (longueurs écrites sur le plan) retrouvées dans le texte lu : « 9,19 », « 9.19 » ou « 919 ». */
+function coteOnPlan(text: string, len: number) {
+  const want = len.toFixed(2)
+  const variants = [want, want.replace('.', ','), want.replace('.', '')]
+  return variants.some((v) => new RegExp(`(?<![\\d.,])${v.replace('.', '\\.')}(?![\\d])`).test(text))
+}
+
+/**
+ * Raisonnement lisible derrière une correction : ce qui cloche, ce qui reste cohérent, la valeur qui répare,
+ * et une confirmation indépendante (les cotes imprimées sur le plan).
+ */
+export function explainFix(pts: Point[], fix: Fix, statedM2: number, text: string) {
+  const i = pts.findIndex((p) => p.label === fix.label)
+  const n = pts.length, prev = pts[(i - 1 + n) % n], next = pts[(i + 1) % n]
+  const sides = pts.map((p, k) => dist(p, pts[(k + 1) % n]))
+  const others = sides.filter((_, k) => k !== i && k !== (i - 1 + n) % n)
+  const maxOther = Math.max(...others)
+  const before = [dist(prev, pts[i]), dist(pts[i], next)]
+  const axis = fix.axis.toUpperCase(), other = fix.axis === 'x' ? 'Y' : 'X'
+  const cote = [coteOnPlan(text, fix.sides[0]), coteOnPlan(text, fix.sides[1])]
+  const confirmed = cote[0] && cote[1]
+  const steps = [
+    `Avec les coordonnées lues, la surface fait ${fr(polygonArea(pts), 0)} m², alors que le plan annonce ${fr(statedM2, 0)} m².`,
+    `${others.length} côtés sur ${n} sont normaux (${fr(maxOther, 1)} m au plus). Seuls les deux côtés qui touchent ${fix.label} sont aberrants : ${fr(before[0], 1)} m (${prev.label}–${fix.label}) et ${fr(before[1], 1)} m (${fix.label}–${next.label}). L’erreur est donc sur ${fix.label}.`,
+    `Le ${other} de ${fix.label} reste cohérent avec ses voisins. Il existe une seule valeur de ${axis} qui redonne exactement ${fr(statedM2, 0)} m² : ${fix.to.toFixed(2)} au lieu de ${fix.from.toFixed(2)}.`,
+    `Avec cette valeur, ${prev.label}–${fix.label} mesure ${fr(fix.sides[0])} m et ${fix.label}–${next.label} ${fr(fix.sides[1])} m.` +
+      (confirmed
+        ? ' Ce sont exactement les longueurs écrites sur le plan : deux preuves indépendantes (la surface et les cotes) donnent la même valeur.'
+        : cote[0] || cote[1]
+          ? ' Une de ces longueurs figure sur le plan, ce qui va dans le même sens.'
+          : ' Comparez ces longueurs à celles écrites sur le plan pour confirmer.'),
+    confirmed
+      ? `Conclusion : si le papier porte bien ${fix.from.toFixed(2)}, c’est une faute de frappe sur le document. À faire corriger par le géomètre avant toute démarche (immatriculation, vente) : un plan faux peut faire rejeter le dossier.`
+      : `Conclusion : vérifiez d’abord la valeur sur le papier (erreur de lecture possible). Si le papier porte bien ${fix.from.toFixed(2)}, demandez au géomètre de corriger le plan.`,
+  ]
+  return { steps, confirmed }
+}
+
 /** UTM fuseau 28N (WGS84) vers latitude/longitude. Le fuseau 28 couvre l'essentiel du Sénégal. */
 export function utmToLatLon(E: number, N: number, zone = 28) {
   const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2)
@@ -296,14 +336,14 @@ export function checks(doc: DocResult, ownerName: string): Check[] {
     const a = words(ownerName), b = words(holder)
     const common = a.filter((w) => b.includes(w))
     if (common.length >= Math.min(2, a.length)) c.push({ level: 'ok', title: 'Au nom du client', detail: holder })
-    else c.push({ level: 'risk', title: 'Pas au nom du client', detail: `Nom inscrit : ${holder}.` })
+    else c.push({ level: 'risk', title: 'Pas au nom du client', detail: `Nom inscrit : ${holder}.` })
   } else if (!holder) c.push({ level: 'warn', title: 'Nom illisible', detail: 'À lire sur le document.' })
 
   if (doc.typeId === 'bornage' || doc.typeId === 'plan-delimitation') {
-    c.push({ level: 'info', title: 'Ce plan ne prouve aucun droit', detail: 'Il montre les limites du terrain. Il faut aussi le papier qui l’attribue : délibération, bail ou titre foncier.', source: LOI_TF })
-    if (/TITRE\s*N\s*[°O]?\s*(LIVRE|$|\n|REQUISITION)/.test(T) && !v('tf')) c.push({ level: 'warn', title: 'Aucun titre foncier', detail: 'Case « Titre N° » vide : terrain non immatriculé à la date du plan.' })
+    c.push({ level: 'info', title: 'Ce plan ne prouve aucun droit', detail: 'Il montre les limites du terrain. Il faut aussi le papier qui l’attribue : délibération, bail ou titre foncier.', source: LOI_TF })
+    if (/TITRE\s*N\s*[°O]?\s*(LIVRE|$|\n|REQUISITION)/.test(T) && !v('tf')) c.push({ level: 'warn', title: 'Aucun titre foncier', detail: 'Case « Titre N° » vide : terrain non immatriculé à la date du plan.' })
     if (/REQUISITION/.test(T) && !v('requisition')) c.push({ level: 'warn', title: 'Aucune demande d’immatriculation', detail: 'Case « Réquisition » vide.' })
-    if (/\bT\.?\s?N\.?\s?I\b/.test(T)) c.push({ level: 'info', title: 'Voisins non immatriculés (T.N.I.)', detail: 'Zone du domaine national : c’est la commune qui attribue les terrains.', source: LOI_DN })
+    if (/\bT\.?\s?N\.?\s?I\b/.test(T)) c.push({ level: 'info', title: 'Voisins non immatriculés (T.N.I.)', detail: 'Zone du domaine national : c’est la commune qui attribue les terrains.', source: LOI_DN })
     if (!/GEOMETRE|AGREE/.test(T)) c.push({ level: 'warn', title: 'Géomètre agréé non mentionné', detail: 'Vérifier l’agrément de celui qui a signé.' })
     if (!/CADASTRE|VISA/.test(T)) c.push({ level: 'warn', title: 'Pas de visa du Cadastre' })
   }
@@ -314,10 +354,10 @@ export function checks(doc: DocResult, ownerName: string): Check[] {
   }
   if (doc.typeId === 'tf') {
     c.push({ level: v('tf') ? 'ok' : 'warn', title: v('tf') ? `Titre foncier n° ${v('tf')}` : 'Numéro de titre illisible' })
-    c.push({ level: 'info', title: 'Demander un état des droits réels', detail: 'À la Conservation foncière : propriétaire inscrit, hypothèques.', source: LOI_TF })
+    c.push({ level: 'info', title: 'Demander un état des droits réels', detail: 'À la Conservation foncière : propriétaire inscrit, hypothèques.', source: LOI_TF })
   }
   if (doc.typeId === 'acte-ssp') c.push({ level: 'risk', title: 'Ne prouve pas la propriété', detail: 'Seule l’inscription au Livre foncier le fait.', source: LOI_TF })
-  if (doc.typeId === 'recu') c.push({ level: 'info', title: 'Preuve de paiement', detail: v('montant') ? `Montant : ${v('montant')}.` : 'Montant illisible.' })
+  if (doc.typeId === 'recu') c.push({ level: 'info', title: 'Preuve de paiement', detail: v('montant') ? `Montant : ${v('montant')}.` : 'Montant illisible.' })
 
   // Géométrie
   if (doc.points.length >= 3) {
@@ -328,11 +368,21 @@ export function checks(doc: DocResult, ownerName: string): Check[] {
     const fix = stated ? suggestFix(doc.points, stated.m2) : null
     const m2 = (n: number) => `${Math.round(n).toLocaleString('fr-FR')} m²`
     if (out.length) c.push({ level: 'risk', title: `Borne ${out.join(', ')} suspecte`, detail: 'Ses deux côtés sont anormalement longs.' })
-    if (fix) c.push({ level: 'warn', title: `Correction proposée : ${fix.label} ${fix.axis.toUpperCase()} = ${fix.to.toFixed(2)}`, detail: `Au lieu de ${fix.from.toFixed(2)}. Surface retrouvée : ${m2(fix.area)}. Côtés : ${fix.sides[0].toFixed(2)} m et ${fix.sides[1].toFixed(2)} m. À confirmer avec le géomètre.` })
+    if (fix && stated) {
+      const why = explainFix(doc.points, fix, stated.m2, doc.rows.map((r) => r.text).join('\n'))
+      c.push({
+        level: 'warn',
+        title: `Correction proposée : ${fix.label} ${fix.axis.toUpperCase()} = ${fix.to.toFixed(2)}`,
+        detail: why.confirmed
+          ? `Au lieu de ${fix.from.toFixed(2)}. Confirmé par les cotes du plan : probable faute de frappe sur le document.`
+          : `Au lieu de ${fix.from.toFixed(2)}. Surface retrouvée : ${m2(fix.area)}. À confirmer avec le géomètre.`,
+        why: why.steps,
+      })
+    }
     if (stated) {
       const ecart = (A - stated.m2) / stated.m2
-      if (Math.abs(ecart) <= 0.02) c.push({ level: 'ok', title: 'Surface cohérente', detail: `Calculée : ${m2(A)}. Annoncée : ${m2(stated.m2)}.` })
-      else c.push({ level: 'risk', title: 'Surface incohérente', detail: `Calculée : ${m2(A)}. Annoncée : ${m2(stated.m2)}.` })
+      if (Math.abs(ecart) <= 0.02) c.push({ level: 'ok', title: 'Surface cohérente', detail: `Calculée : ${m2(A)}. Annoncée : ${m2(stated.m2)}.` })
+      else c.push({ level: 'risk', title: 'Surface incohérente', detail: `Calculée : ${m2(A)}. Annoncée : ${m2(stated.m2)}.` })
     }
     if (good.length >= 3 && good[0].x > 150000 && good[0].x < 850000) {
       const cx = good.reduce((s, p) => s + p.x, 0) / good.length, cy = good.reduce((s, p) => s + p.y, 0) / good.length
@@ -353,7 +403,7 @@ export function analysePages(pages: OcrLine[][]): DocResult[] {
     const points = extractPoints(rows)
     const cls = classify(text, points.length)
     const prev = docs.at(-1)
-    // Page sans signal clair : suite du document précédent
+    // Page sans signal clair : suite du document précédent
     if (prev && (cls.score < 2 || cls.id === prev.typeId)) {
       prev.pages.push(i)
       prev.rows.push(...rows)

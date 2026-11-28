@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import fixture from './__fixtures__/plan-delimitation.ocr.json'
 import {
   analysePages, checks, classify, extractFields, extractPoints, findDates, outliers, parseArea, polygonArea,
-  suggestFix, toRows, utmToLatLon, type OcrLine, type Point,
+  explainFix, suggestFix, toRows, utmToLatLon, type OcrLine, type Point,
 } from './extract'
 
 // Plan de délimitation réel, anonymisé : nom remplacé, cachet retiré, coordonnées décalées
@@ -109,6 +109,17 @@ describe('géométrie et correction', () => {
     // les côtés voisins retombent sur les cotes imprimées sur le plan (9,19 m et 65,08 m)
     expect(fix.sides[0]).toBeCloseTo(9.19, 1)
     expect(fix.sides[1]).toBeCloseTo(65.08, 1)
+  })
+
+  it('explique la correction et la confirme par les cotes écrites sur le plan', () => {
+    const fix = suggestFix(PLAN, 3845)!
+    const withCotes = explainFix(PLAN, fix, 3845, 'Superficie = 38a 45ca  9,19  65,08  78,86')
+    expect(withCotes.confirmed).toBe(true)
+    expect(withCotes.steps.join(' ')).toMatch(/Seuls les deux côtés qui touchent B1/)
+    expect(withCotes.steps.join(' ')).toMatch(/deux preuves indépendantes/)
+    const without = explainFix(PLAN, fix, 3845, 'Superficie = 38a 45ca')
+    expect(without.confirmed).toBe(false)
+    expect(without.steps.at(-1)).toMatch(/vérifiez d’abord la valeur sur le papier/)
   })
 
   it('ne propose rien quand le plan est cohérent', () => {

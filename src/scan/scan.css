@@ -97,3 +97,8 @@
 }
 
 .ck-src { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ink-3); }
+
+.why { margin-top: 8px; }
+.why summary { cursor: pointer; font-size: 13px; color: var(--clay); font-weight: 500; }
+.why ol { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.why li { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
