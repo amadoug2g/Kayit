@@ -142,6 +142,7 @@ export default function App() {
             <nav>
               <a href="#guide">Le guide des papiers</a>
               <a href="#confidentialite">Confidentialité</a>
+              <a href="#scan">Scanner (bêta)</a>
               <a href="#analyse">Nous écrire</a>
             </nav>
           </div>

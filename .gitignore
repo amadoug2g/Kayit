@@ -5,3 +5,5 @@ dist
 !.env.example
 *.tsbuildinfo
 dist-single
+public/ocr
+public/ort
