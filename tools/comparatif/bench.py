@@ -91,7 +91,7 @@ def appel_claude(modele, consigne, images):
     """Claude via le SDK officiel anthropic (clé : ANTHROPIC_API_KEY). Même consigne, temperature non envoyée.
     Réflexion adaptative et effort par défaut du modèle ; seuls les blocs texte sont lus."""
     import anthropic
-    client = anthropic.Anthropic(max_retries=5)
+    client = anthropic.Anthropic(api_key=os.environ.get('KAYIT_ANTHROPIC_API_KEY') or None, max_retries=5)
     contenu = [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/jpeg', 'data': image_b64(PAPIERS / i)}}
                for i in images] + [{'type': 'text', 'text': consigne}]
     t = time.time()
