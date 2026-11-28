@@ -1,6 +1,4 @@
-# Build, puis publication sur GitHub Pages.
-# 1) Déploiement officiel (Pages en mode « GitHub Actions », activé automatiquement si possible).
-# 2) Copie sur la branche gh-pages, pour pouvoir aussi servir Pages depuis cette branche.
+# Build, puis publication du site sur la branche gh-pages, que GitHub Pages sert.
 name: Build et déploiement
 
 on:
@@ -28,9 +26,6 @@ jobs:
         env:
           VITE_FORM_ENDPOINT: ${{ vars.VITE_FORM_ENDPOINT }}
       - run: touch dist/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
       - name: Publier dist/ sur gh-pages
         run: |
           cd dist
@@ -41,19 +36,3 @@ jobs:
           git commit -q -m "Site construit depuis ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - id: deployment
-        uses: actions/deploy-pages@v4
