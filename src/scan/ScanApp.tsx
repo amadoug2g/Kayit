@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DOCS, GRADES } from '../data/documents'
-import { analysePages, checks, dist, lookupLatLon, outliers, parseArea, polygonArea, suggestFix, type Check, type DocResult, type OcrLine } from './extract'
+import { analysePages, checks, dist, dossierChecks, lookupLatLon, outliers, parseArea, polygonArea, suggestFix, type Check, type DocResult, type OcrLine } from './extract'
 import { loadEngine, readImage } from './engine'
 import { ScanDemo } from './ScanDemo'
 import './scan.css'
@@ -14,6 +14,7 @@ const TYPE_OPTIONS: [string, string][] = [
 ]
 
 const ICON: Record<Check['level'], string> = { ok: '✓', warn: '!', risk: '×', info: 'i' }
+const CONF_LABEL = { 'confirmé': 'confirmé', 'à vérifier': 'à vérifier', illisible: 'illisible', absent: 'non trouvé', 'corrigé': 'corrigé par vous' } as const
 
 let nextId = 1
 
@@ -25,6 +26,7 @@ export default function ScanApp() {
   const [owner, setOwner] = useState('')
   const [copied, setCopied] = useState(false)
   const camRef = useRef<HTMLInputElement>(null)
+  const corrections = useRef(new Map<number, Partial<DocResult>>())
   const pickRef = useRef<HTMLInputElement>(null)
 
   // « Sur l'écran d'accueil » depuis cette page ouvre directement le scanner
@@ -75,12 +77,25 @@ export default function ScanApp() {
       }
     }
     setPages(out)
-    setDocs(analysePages(out.map((p) => p.lines ?? [])))
+    // Les corrections déjà faites sont réappliquées au document qui commence par la même page
+    const fresh = analysePages(out.map((p) => p.lines ?? [])).map((d) => {
+      const fix = corrections.current.get(out[d.pages[0]]?.id)
+      if (!fix) return d
+      const fields = fix.fields ? d.fields.map((f) => fix.fields!.find((g) => g.key === f.key && g.confidence === 'corrigé') ?? f) : d.fields
+      return { ...d, ...(fix.typeId ? { typeId: fix.typeId, typeLabel: fix.typeLabel ?? d.typeLabel } : {}), ...(fix.points ? { points: fix.points } : {}), fields }
+    })
+    setDocs(fresh)
     setPhase('done')
     setStatus('')
   }
 
-  const updateDoc = (i: number, patch: Partial<DocResult>) => setDocs((ds) => ds.map((d, j) => (j === i ? { ...d, ...patch } : d)))
+  const updateDoc = (i: number, patch: Partial<DocResult>) => setDocs((ds) => ds.map((d, j) => {
+    if (j !== i) return d
+    const key = pages[d.pages[0]]?.id
+    if (key !== undefined) corrections.current.set(key, { ...corrections.current.get(key), ...patch })
+    return { ...d, ...patch }
+  }))
+  const dossier = useMemo(() => (docs.length > 1 ? dossierChecks(structuredClone(docs)) : []), [docs])
 
   const report = useMemo(() => buildReport(docs, owner), [docs, owner])
 
@@ -148,6 +163,20 @@ export default function ScanApp() {
 
         {phase === 'done' && docs.length === 0 && <p className="muted">Aucun texte lisible. Reprenez la photo plus près, à plat, avec plus de lumière.</p>}
 
+        {dossier.length > 0 && (
+          <section className="scan-doc dossier">
+            <p className="eyebrow">Le dossier · {docs.length} documents comparés</p>
+            <ul className="cks" style={{ marginTop: 12 }}>
+              {dossier.map((c, i) => (
+                <li key={i} className={'ck ' + c.level}>
+                  <span className="ck-ic">{ICON[c.level]}</span>
+                  <div><b>{c.title}</b>{c.detail && <span>{c.detail}</span>}<small className="ck-src">Documents {c.docs.map((d) => d + 1).join(', ')}</small></div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {docs.map((d, i) => <DocCard key={i} doc={d} index={i} owner={owner} onChange={(patch) => updateDoc(i, patch)} pages={pages} />)}
 
         {docs.length > 0 && (
@@ -174,13 +203,13 @@ function DocCard({ doc, index, owner, onChange, pages }: { doc: DocResult; index
   const applyFix = () => fix && onChange({ points: doc.points.map((p) => (p.label === fix.label ? { ...p, [fix.axis]: fix.to } : p)) })
 
   const setField = (key: string, value: string) =>
-    onChange({ fields: doc.fields.map((f) => (f.key === key ? { ...f, value, confidence: value ? (f.confidence === 'absent' ? 'déduit' : f.confidence) : 'absent' } : f)) })
+    onChange({ fields: doc.fields.map((f) => (f.key === key ? { ...f, value, confidence: 'corrigé' } : f)) })
   const setPoint = (i: number, k: 'x' | 'y', v: string) =>
     onChange({ points: doc.points.map((p, j) => (j === i ? { ...p, [k]: parseFloat(v.replace(',', '.')) || 0 } : p)) })
   const addPoint = () => onChange({ points: [...doc.points, { label: `B${doc.points.length + 1}`, x: doc.points.at(-1)?.x ?? 0, y: doc.points.at(-1)?.y ?? 0 }] })
   const delPoint = (i: number) => onChange({ points: doc.points.filter((_, j) => j !== i) })
 
-  const shown = doc.fields.filter((f) => f.value || ['titulaire', 'commune', 'surface', 'date', ...(doc.typeId === 'recu' ? ['montant'] : [])].includes(f.key))
+  const shown = doc.fields.filter((f) => f.value || f.confidence === 'illisible' || f.confidence === 'corrigé' || ['titulaire', 'commune', 'date'].includes(f.key))
 
   return (
     <article className={'scan-doc' + (grade ? ' tone-' + grade.tone : '')}>
@@ -206,8 +235,8 @@ function DocCard({ doc, index, owner, onChange, pages }: { doc: DocResult; index
       <div className="fields-grid">
         {shown.map((f) => (
           <label key={f.key} className={'fld ' + f.confidence}>
-            <span>{f.label}<em>{f.confidence === 'absent' ? 'non trouvé' : f.confidence}</em></span>
-            <input className="input" value={f.value} placeholder="—" onChange={(e) => setField(f.key, e.target.value)} />
+            <span>{f.label}<em>{CONF_LABEL[f.confidence]}</em></span>
+            <input className="input" value={f.value} placeholder={f.confidence === 'illisible' ? 'Illisible : à lire sur le papier' : '—'} onChange={(e) => setField(f.key, e.target.value)} />
           </label>
         ))}
       </div>
@@ -267,6 +296,12 @@ function buildReport(docs: DocResult[], owner: string) {
   const L: string[] = []
   L.push(`Kayit · analyse de dossier${owner ? ` · ${owner}` : ''}`)
   L.push(`${docs.length} document${docs.length > 1 ? 's' : ''} lu${docs.length > 1 ? 's' : ''}.`)
+  const dc = docs.length > 1 ? dossierChecks(structuredClone(docs)).filter((c) => c.level !== 'ok') : []
+  if (dc.length) {
+    L.push('')
+    L.push('Le dossier :')
+    dc.forEach((c) => L.push(`- ${c.title}${c.detail ? ` : ${c.detail}` : ''}`))
+  }
   docs.forEach((d, i) => {
     const g = DOCS.find((x) => x.id === d.typeId)
     L.push('')

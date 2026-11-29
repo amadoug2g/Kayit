@@ -102,3 +102,10 @@
 .why summary { cursor: pointer; font-size: 13px; color: var(--clay); font-weight: 500; }
 .why ol { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
 .why li { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+
+.fld.confirmé em { color: var(--ok); }
+.fld.à.vérifier em, .fld[class*="vérifier"] em { color: var(--warn); }
+.fld.illisible em { color: var(--ink-3); }
+.fld.illisible .input { border-style: dashed; }
+.fld.corrigé em { color: var(--clay); }
+.scan-doc.dossier { border-color: var(--line-2); background: var(--bg-3); }
